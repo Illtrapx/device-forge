@@ -1,0 +1,506 @@
+"""Linear FEM on tetrahedral P2 elements (scikit-fem): static, steady thermal, modal.
+
+Units: mm, N, MPa, tonne, s (so force/mass/time are consistent), W and K for heat.
+P2 (quadratic) tets are required: P1 tets lock in bending and under-predict deflection by 10-40%.
+"""
+import time
+
+import numpy as np
+
+from . import materials as _materials
+
+G_MM_S2 = 9806.65        # 1 g in mm/s^2
+
+
+def _sk():
+    import skfem
+    return skfem
+
+
+# --------------------------------------------------------------------------------------
+# Model = mesh + geometry helpers for picking boundary regions
+# --------------------------------------------------------------------------------------
+_AXIS_VECTORS = {"x": (1.0, 0.0, 0.0), "y": (0.0, 1.0, 0.0), "z": (0.0, 0.0, 1.0)}
+
+
+def _normal_vector(spec):
+    """A region 'normal' is a 3-vector such as [0, 0, 1], or an axis shorthand such as "+z" or "-x"."""
+    if isinstance(spec, str):
+        text = spec.strip().lower()
+        sign = -1.0 if text.startswith("-") else 1.0
+        axis = text.lstrip("+-")
+        if axis not in _AXIS_VECTORS:
+            raise ValueError('region normal %r: use a 3-vector such as [0, 0, 1] or an axis such as "+z" or "-x"' % (spec,))
+        return sign * np.array(_AXIS_VECTORS[axis])
+    vec = np.array(spec, float)
+    if vec.shape != (3,) or not np.linalg.norm(vec) > 0:
+        raise ValueError("region normal %r: need a non-zero 3-vector such as [0, 0, 1]" % (spec,))
+    return vec
+
+
+class Model:
+    def __init__(self, nodes, tets, geom_tol=1e-6, info=None):
+        sk = _sk()
+        self.info = info or {}
+        self.mesh = sk.MeshTet(np.ascontiguousarray(np.asarray(nodes, float).T),
+                               np.ascontiguousarray(np.asarray(tets, np.int64).T))
+        m = self.mesh
+        P, T = m.p, m.t
+        self.tol = float(geom_tol)
+        a, b, c = P[:, T[1]] - P[:, T[0]], P[:, T[2]] - P[:, T[0]], P[:, T[3]] - P[:, T[0]]
+        self.el_vol = np.abs(np.einsum("ij,ij->j", np.cross(a.T, b.T).T, c)) / 6.0
+        self.el_cen = P[:, T].mean(axis=1)                       # (3, nel)
+        self.bfacets = m.boundary_facets()
+        fv = m.facets[:, self.bfacets]                           # (3 verts, nb)
+        self.bF = P[:, fv]                                       # (3 coords, 3 verts, nb)
+        v0, v1, v2 = self.bF[:, 0, :], self.bF[:, 1, :], self.bF[:, 2, :]
+        n = np.cross((v1 - v0).T, (v2 - v0).T).T
+        a2 = np.linalg.norm(n, axis=0)
+        self.farea = 0.5 * a2
+        n = n / np.maximum(a2, 1e-300)
+        owner = m.f2t[0, self.bfacets]
+        sgn = np.sign(np.einsum("ij,ij->j", n, self.bF.mean(axis=1) - self.el_cen[:, owner]))
+        sgn[sgn == 0] = 1.0
+        self.fnormal = n * sgn                                   # outward unit normals
+        self.bbox = (P.min(axis=1), P.max(axis=1))
+
+    # ---- region selection -------------------------------------------------------------
+    def _mask(self, pts, region, normals=None):
+        """pts: (3 coords, k points, n items); an item matches when ALL its points match."""
+        n = pts.shape[2]
+        if region is None or region == "all":
+            return np.ones(n, bool)
+        if not isinstance(region, dict):
+            raise TypeError("region must be a dict, 'all' or None, got %r" % (region,))
+        tol = self.tol + float(region.get("tol", 0.0))
+        m = np.ones(n, bool)
+        if "box" in region:
+            lo, hi = region["box"]
+            for ax in range(3):
+                m &= np.all((pts[ax] >= lo[ax] - tol) & (pts[ax] <= hi[ax] + tol), axis=0)
+        if "plane" in region:
+            pl = region["plane"]
+            ax = "xyz".index(pl["axis"])
+            m &= np.all(np.abs(pts[ax] - float(pl["at"])) <= tol, axis=0)
+        if "cyl" in region:
+            c = region["cyl"]
+            ax = "xyz".index(c.get("axis", "z"))
+            o = [i for i in range(3) if i != ax]
+            r = np.hypot(pts[o[0]] - c["center"][0], pts[o[1]] - c["center"][1])
+            m &= np.all(r <= c["r"] + tol, axis=0)
+            if "r_min" in c:
+                m &= np.all(r >= c["r_min"] - tol, axis=0)
+            if "range" in c:
+                m &= np.all((pts[ax] >= c["range"][0] - tol) & (pts[ax] <= c["range"][1] + tol), axis=0)
+        if "normal" in region and normals is not None:
+            nv = _normal_vector(region["normal"])
+            nv = nv / np.linalg.norm(nv)
+            m &= (nv @ normals) >= np.cos(np.radians(region.get("angle", 25.0)))
+        for sub in region.get("not", []):
+            m &= ~self._mask(pts, sub, normals)
+        return m
+
+    def facet_ids(self, region, what="region"):
+        mask = self._mask(self.bF, region, self.fnormal)
+        if not mask.any():
+            lo, hi = self.bbox
+            raise ValueError("%s %s matched no boundary facets (mesh bbox %s .. %s). Check the coordinates; "
+                             "regions select facets whose vertices ALL lie inside them."
+                             % (what, region, np.round(lo, 3).tolist(), np.round(hi, 3).tolist()))
+        return self.bfacets[mask], mask
+
+    def element_ids(self, region):
+        pts = self.el_cen[:, None, :]
+        return np.where(self._mask(pts, region))[0]
+
+    def node_ids(self, region):
+        pts = self.mesh.p[:, None, :]
+        return np.where(self._mask(pts, region))[0]
+
+
+# --------------------------------------------------------------------------------------
+# helpers
+# --------------------------------------------------------------------------------------
+def _comp_dofs(basis):
+    return [np.concatenate([basis.nodal_dofs[c].ravel(), basis.edge_dofs[c].ravel()]) for c in range(3)]
+
+
+def _dofs_from_facets(basis, facet_ids, comps="xyz"):
+    d = basis.get_dofs(facets=facet_ids)
+    names = {"x": "u^1", "y": "u^2", "z": "u^3"}
+    out = []
+    for ch in comps:
+        nm = names[ch]
+        for table in (d.nodal, d.edge, d.facet, d.interior):
+            if nm in table:
+                out.append(np.asarray(table[nm]).ravel())
+    return np.unique(np.concatenate(out)) if out else np.array([], dtype=np.int64)
+
+
+def _scalar_dofs_from_facets(basis, facet_ids):
+    d = basis.get_dofs(facets=facet_ids)
+    out = []
+    for table in (d.nodal, d.edge, d.facet, d.interior):
+        for v in table.values():
+            out.append(np.asarray(v).ravel())
+    return np.unique(np.concatenate(out))
+
+
+def _hotspots(model, vals, n=5, sep=None):
+    sep = sep or 3.0 * model.info.get("h_mm", 1.0)
+    order = np.argsort(vals)[::-1]
+    picked = []
+    for i in order:
+        c = model.el_cen[:, i]
+        if all(np.linalg.norm(c - q["xyz"]) > sep for q in picked):
+            picked.append({"value": float(vals[i]), "xyz": c.copy()})
+        if len(picked) >= n:
+            break
+    return [{"value": p["value"], "x": float(p["xyz"][0]), "y": float(p["xyz"][1]), "z": float(p["xyz"][2])}
+            for p in picked]
+
+
+
+def _guard_size(basis, case):
+    limit = int(case.get("max_dofs", 110000))
+    if basis.N > limit:
+        raise ValueError("model has %d degrees of freedom (limit %d): too big for a direct solve in this sandbox and it would "
+                         "run out of memory. Use a coarser mesh.h, a symmetric slice (build_sim), or a smaller sub-model; "
+                         "raise case['max_dofs'] only if you know the memory is there." % (basis.N, limit))
+
+
+def _solve(A, b, x0, D):
+    sk = _sk()
+    return sk.solve(*sk.condense(A, b, x=x0, D=D))
+
+
+# --------------------------------------------------------------------------------------
+# static
+# --------------------------------------------------------------------------------------
+def solve_static(model, case, mat, keep_fields=False):
+    sk = _sk()
+    from skfem import (Basis, ElementTetP2, ElementVector, FacetBasis, Functional, LinearForm, asm)
+    from skfem.models.elasticity import lame_parameters, linear_elasticity
+    t0 = time.time()
+    m = model.mesh
+    el = ElementVector(ElementTetP2())
+    basis = Basis(m, el)
+    _guard_size(basis, case)
+    lam, mu = lame_parameters(mat["E"], mat["nu"])
+    K = asm(linear_elasticity(lam, mu), basis)
+    comp = _comp_dofs(basis)
+    f = np.zeros(basis.N)
+    echo = []
+    warnings = []
+
+    for ld in case.get("loads", []):
+        if "gravity" in ld or "accel_g" in ld:
+            a = np.array(ld.get("gravity", [0, 0, 0]), float) + G_MM_S2 * np.array(ld.get("accel_g", [0, 0, 0]), float)
+            rho = mat["rho"]
+
+            @LinearForm
+            def body(v, w, a=a, rho=rho):
+                return rho * (a[0] * v.value[0] + a[1] * v.value[1] + a[2] * v.value[2])
+            f += asm(body, basis)
+            echo.append({"type": "body_accel_mm_s2", "value": a.tolist()})
+            continue
+        ids, mask = model.facet_ids(ld["region"], "load region")
+        area = float(model.farea[mask].sum())
+        fb = FacetBasis(m, el, facets=ids)
+        if "force" in ld:
+            F = np.array(ld["force"], float)
+            t = F / area
+
+            @LinearForm
+            def trac(v, w, t=t):
+                return t[0] * v.value[0] + t[1] * v.value[1] + t[2] * v.value[2]
+            fl = asm(trac, fb)
+            got = [float(fl[comp[c]].sum()) for c in range(3)]
+            if np.linalg.norm(np.array(got) - F) > 0.02 * max(np.linalg.norm(F), 1e-9):
+                warnings.append("force on region assembled to %s N instead of %s N" % (np.round(got, 3).tolist(), F.tolist()))
+            echo.append({"type": "force_N", "value": F.tolist(), "area_mm2": area, "n_facets": int(len(ids))})
+        elif "pressure" in ld:
+            p = float(ld["pressure"])
+
+            @LinearForm
+            def pres(v, w, p=p):
+                n = w.n
+                return -p * (n[0] * v.value[0] + n[1] * v.value[1] + n[2] * v.value[2])
+            fl = asm(pres, fb)
+            got = [float(fl[comp[c]].sum()) for c in range(3)]
+            echo.append({"type": "pressure_MPa", "value": p, "area_mm2": area, "n_facets": int(len(ids)),
+                         "net_force_N": got})
+        elif "torque" in ld:
+            T = float(ld["torque"])                       # N*mm about the axis
+            ax = "xyz".index(ld.get("axis", "z"))
+            a = np.zeros(3)
+            a[ax] = 1.0
+            c0 = np.array(ld.get("center", [0, 0, 0]), float)
+
+            @Functional
+            def polar(w, a=a, c0=c0):
+                d = w.x - c0[:, None, None]
+                r = d - (d * a[:, None, None]).sum(0) * a[:, None, None]
+                return (r * r).sum(0)
+            J = float(asm(polar, fb))
+
+            @LinearForm
+            def tq(v, w, a=a, c0=c0, J=J, T=T):
+                d = w.x - c0[:, None, None]
+                r = d - (d * a[:, None, None]).sum(0) * a[:, None, None]
+                tx = a[1] * r[2] - a[2] * r[1]
+                ty = a[2] * r[0] - a[0] * r[2]
+                tz = a[0] * r[1] - a[1] * r[0]
+                s = T / J
+                return s * (tx * v.value[0] + ty * v.value[1] + tz * v.value[2])
+            fl = asm(tq, fb)
+            echo.append({"type": "torque_Nmm", "value": T, "axis": "xyz"[ax], "area_mm2": area, "n_facets": int(len(ids))})
+        else:
+            raise ValueError("load needs one of force / pressure / torque / gravity / accel_g: %r" % (ld,))
+        f += fl
+
+    D_all, x0 = [], np.zeros(basis.N)
+    fixed_echo = []
+    for bc in case.get("fixed", []):
+        ids, mask = model.facet_ids(bc["region"], "fixed region")
+        dofs = _dofs_from_facets(basis, ids, bc.get("dofs", "xyz"))
+        if "value" in bc:
+            x0[dofs] = float(bc["value"])
+        D_all.append(dofs)
+        fixed_echo.append({"dofs": bc.get("dofs", "xyz"), "area_mm2": float(model.farea[mask].sum()), "n_facets": int(len(ids))})
+    if not D_all:
+        raise ValueError("static case has no 'fixed' supports: the part would float away (rigid-body motion)")
+    D = np.unique(np.concatenate(D_all))
+
+    t1 = time.time()
+    x = _solve(K, f, x0, D)
+    solve_s = time.time() - t1
+
+    r = K @ x - f
+    reac = [float(r[np.intersect1d(D, comp[c])].sum()) for c in range(3)]
+    appl = [float(f[comp[c]].sum()) for c in range(3)]
+    fn = max(np.linalg.norm(appl), 1e-12)
+    eq_err = float(np.linalg.norm(np.array(reac) + np.array(appl)) / fn * 100.0)
+    if np.linalg.norm(appl) < 1e-9:
+        warnings.append("no net load was applied (all loads cancel or none given)")
+
+    U = x[basis.nodal_dofs]                                    # (3, nnodes) vertex displacements
+    umag = np.linalg.norm(U, axis=0)
+    G = basis.interpolate(x).grad                              # (3,3,nel,nqp)
+    eps = 0.5 * (G + G.transpose(1, 0, 2, 3))
+    tr = eps[0, 0] + eps[1, 1] + eps[2, 2]
+    s = 2 * mu * eps
+    for i in range(3):
+        s[i, i] += lam * tr
+    vm = np.sqrt(0.5 * ((s[0, 0] - s[1, 1]) ** 2 + (s[1, 1] - s[2, 2]) ** 2 + (s[2, 2] - s[0, 0]) ** 2)
+                 + 3 * (s[0, 1] ** 2 + s[1, 2] ** 2 + s[0, 2] ** 2))
+    vm_el_max, vm_el_mean = vm.max(axis=1), vm.mean(axis=1)
+    peak = float(vm_el_max.max())
+    p99 = float(np.percentile(vm_el_max, 99))
+    y = mat.get("yield")
+
+    metrics = {
+        "max_disp_mm": float(umag.max()),
+        "max_vm_MPa": peak,
+        "vm_p99_MPa": p99,
+        "sf_peak": float(y / peak) if y and peak > 0 else None,
+        "sf_p99": float(y / p99) if y and p99 > 0 else None,
+        "strain_energy_mJ": float(0.5 * x @ (K @ x)),
+        "equilibrium_err_pct": eq_err,
+        "mass_g": float(model.el_vol.sum() * mat["rho"] * 1e6),    # tonne -> g
+    }
+    # probes: stress / displacement over a chosen region (use these away from supports and load points)
+    probes = {}
+    for pr in case.get("probes", []):
+        q = pr.get("quantity", "vm_max")
+        if q.startswith("vm"):
+            els = model.element_ids(pr.get("region", "all"))
+            if len(els) == 0:
+                raise ValueError("probe %r matched no elements" % pr.get("name"))
+            probes[pr["name"]] = float(vm_el_max[els].max() if q == "vm_max" else vm_el_mean[els].mean())
+        else:
+            nds = model.node_ids(pr.get("region", "all"))
+            if len(nds) == 0:
+                raise ValueError("probe %r matched no nodes" % pr.get("name"))
+            probes[pr["name"]] = float(umag[nds].max() if q == "disp_max" else umag[nds].mean())
+    if probes:
+        metrics["probes"] = probes
+    res = {"type": "static", "metrics": metrics, "loads": echo, "fixed": fixed_echo,
+           "reaction_N": reac, "applied_N": appl, "hotspots": _hotspots(model, vm_el_max),
+           "warnings": warnings, "ndof": int(basis.N), "solve_s": solve_s, "total_s": time.time() - t0}
+    if keep_fields:
+        res["fields"] = {"U": U, "vm_el_max": vm_el_max, "vm_el_mean": vm_el_mean, "umag": umag}
+    return res
+
+
+# --------------------------------------------------------------------------------------
+# steady thermal
+# --------------------------------------------------------------------------------------
+def solve_thermal(model, case, mat, keep_fields=False):
+    sk = _sk()
+    from skfem import (Basis, BilinearForm, ElementTetP2, FacetBasis, Functional, LinearForm, asm)
+    t0 = time.time()
+    m = model.mesh
+    el = ElementTetP2()
+    basis = Basis(m, el)
+    _guard_size(basis, case)
+    k = mat["k"]
+    if not k > 0:
+        raise ValueError("material %r has no thermal conductivity k_WmK" % mat.get("name"))
+
+    @BilinearForm
+    def lap(u, v, w):
+        return k * (u.grad[0] * v.grad[0] + u.grad[1] * v.grad[1] + u.grad[2] * v.grad[2])
+    K = asm(lap, basis)
+    f = np.zeros(basis.N)
+    nqp = basis.X.shape[1]
+    q_in = 0.0
+    warnings = []
+
+    for src in case.get("sources", []):
+        els = model.element_ids(src.get("region", "all"))
+        if len(els) == 0:
+            raise ValueError("heat source region matched no elements: %r" % (src,))
+        Vs = float(model.el_vol[els].sum())
+        qel = np.zeros(m.t.shape[1])
+        qel[els] = float(src["power_W"]) / Vs
+        qf = np.repeat(qel[:, None], nqp, axis=1)
+
+        @LinearForm
+        def sf(v, w):
+            return w["q"] * v
+        f += asm(sf, basis, q=qf)
+        q_in += float(src["power_W"])
+
+    for fl in case.get("flux", []):
+        ids, mask = model.facet_ids(fl["region"], "flux region")
+        area = float(model.farea[mask].sum())
+        qflux = float(fl["power_W"]) / area
+        fb = FacetBasis(m, el, facets=ids)
+
+        @LinearForm
+        def ff(v, w, qflux=qflux):
+            return qflux * v
+        f += asm(ff, fb)
+        q_in += float(fl["power_W"])
+
+    H = None
+    conv = []
+    for cv in case.get("convection", []):
+        ids, mask = model.facet_ids(cv["region"], "convection region")
+        h = float(cv["h_Wm2K"]) * 1e-6
+        Ta = float(cv.get("T_amb", case.get("T_amb", 25.0)))
+        fb = FacetBasis(m, el, facets=ids)
+
+        @BilinearForm
+        def hm(u, v, w, h=h):
+            return h * u * v
+
+        @LinearForm
+        def hl(v, w, h=h, Ta=Ta):
+            return h * Ta * v
+        Hc = asm(hm, fb)
+        H = Hc if H is None else H + Hc
+        f += asm(hl, fb)
+        conv.append({"fb": fb, "h": h, "Ta": Ta, "area_mm2": float(model.farea[mask].sum())})
+    A = K if H is None else K + H
+
+    D_all, x0 = [], np.zeros(basis.N)
+    for bc in case.get("fixed_T", []):
+        ids, mask = model.facet_ids(bc["region"], "fixed_T region")
+        dofs = _scalar_dofs_from_facets(basis, ids)
+        x0[dofs] = float(bc["T"])
+        D_all.append(dofs)
+    D = np.unique(np.concatenate(D_all)) if D_all else np.array([], dtype=np.int64)
+    if not D_all and H is None:
+        raise ValueError("thermal case needs a way for heat to leave: add 'convection' or 'fixed_T'")
+
+    t1 = time.time()
+    T = _solve(A, f, x0, D) if len(D) else sk.solve(A, f)
+    solve_s = time.time() - t1
+
+    q_conv = 0.0
+    for c in conv:
+        @Functional
+        def qc(w, h=c["h"], Ta=c["Ta"]):
+            return h * (w["T"] - Ta)
+        q_conv += float(asm(qc, c["fb"], T=c["fb"].interpolate(T)))
+    q_fixed_out = float(-(A @ T - f)[D].sum()) if len(D) else 0.0
+    denom = max(abs(q_in), abs(q_conv), abs(q_fixed_out), 1e-12)
+    balance_err = abs(q_in - q_conv - q_fixed_out) / denom * 100.0
+
+    Tv = T[basis.nodal_dofs[0]]
+    imax = int(np.argmax(Tv))
+    metrics = {"T_max_C": float(Tv.max()), "T_min_C": float(Tv.min()), "T_mean_C": float(Tv.mean()),
+               "heat_in_W": q_in, "heat_out_convection_W": q_conv, "heat_out_fixedT_W": q_fixed_out,
+               "energy_balance_err_pct": float(balance_err), "mass_g": float(model.el_vol.sum() * mat["rho"] * 1e6)}
+    probes = {}
+    for pr in case.get("probes", []):
+        nds = model.node_ids(pr.get("region", "all"))
+        if len(nds) == 0:
+            raise ValueError("probe %r matched no nodes" % pr.get("name"))
+        qn = pr.get("quantity", "T_max")
+        probes[pr["name"]] = float({"T_max": Tv[nds].max(), "T_min": Tv[nds].min(), "T_mean": Tv[nds].mean()}[qn])
+    if probes:
+        metrics["probes"] = probes
+    P = m.p[:, imax]
+    res = {"type": "thermal", "metrics": metrics, "hotspot": {"x": float(P[0]), "y": float(P[1]), "z": float(P[2])},
+           "warnings": warnings, "ndof": int(basis.N), "solve_s": solve_s, "total_s": time.time() - t0}
+    if keep_fields:
+        res["fields"] = {"T": Tv}
+    return res
+
+
+# --------------------------------------------------------------------------------------
+# modal
+# --------------------------------------------------------------------------------------
+def solve_modal(model, case, mat, keep_fields=False):
+    sk = _sk()
+    from scipy.sparse.linalg import eigsh
+    from skfem import Basis, BilinearForm, ElementTetP2, ElementVector, asm
+    from skfem.helpers import dot
+    from skfem.models.elasticity import lame_parameters, linear_elasticity
+    t0 = time.time()
+    m = model.mesh
+    basis = Basis(m, ElementVector(ElementTetP2()))
+    _guard_size(basis, case)
+    lam, mu = lame_parameters(mat["E"], mat["nu"])
+    K = asm(linear_elasticity(lam, mu), basis)
+
+    @BilinearForm
+    def vmass(u, v, w):
+        return dot(u, v)
+    M = mat["rho"] * asm(vmass, basis)
+    D_all = []
+    for bc in case.get("fixed", []):
+        ids, mask = model.facet_ids(bc["region"], "fixed region")
+        D_all.append(_dofs_from_facets(basis, ids, bc.get("dofs", "xyz")))
+    D = np.unique(np.concatenate(D_all)) if D_all else np.array([], dtype=np.int64)
+    I = basis.complement_dofs(D) if len(D) else np.arange(basis.N)
+    Kc, Mc = K[I][:, I], M[I][:, I]
+    nm = int(case.get("n_modes", 6))
+    free = len(D) == 0
+    skip = 6 if free else 0
+    t1 = time.time()
+    vals, vecs = eigsh(Kc, k=nm + skip, M=Mc, sigma=(-1.0 if free else 0.0), which="LM")
+    solve_s = time.time() - t1
+    order = np.argsort(vals)
+    vals, vecs = vals[order][skip:], vecs[:, order][:, skip:]
+    freqs = np.sqrt(np.maximum(vals, 0.0)) / (2 * np.pi)
+    metrics = {"f%d_Hz" % (i + 1): float(fv) for i, fv in enumerate(freqs)}
+    metrics["mass_g"] = float(model.el_vol.sum() * mat["rho"] * 1e6)
+    res = {"type": "modal", "metrics": metrics, "freq_Hz": [float(v) for v in freqs], "warnings": [],
+           "ndof": int(basis.N), "solve_s": solve_s, "total_s": time.time() - t0}
+    if keep_fields:
+        full = np.zeros((basis.N, vecs.shape[1]))
+        full[I] = vecs
+        res["fields"] = {"mode1_U": full[:, 0][basis.nodal_dofs]}
+    return res
+
+
+def run_case(model, case, mat, keep_fields=False):
+    kind = case.get("type", "static")
+    fn = {"static": solve_static, "thermal": solve_thermal, "modal": solve_modal}.get(kind)
+    if fn is None:
+        raise ValueError("unknown case type %r (use static / thermal / modal)" % kind)
+    return fn(model, case, mat, keep_fields=keep_fields)

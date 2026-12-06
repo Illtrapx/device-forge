@@ -1,0 +1,47 @@
+# How device-forge learns (and what that does not mean)
+
+A skill cannot retrain the model. What it can do is keep notes that the next run reads and measure new examples with the same code every time. There are two kinds.
+
+## 1. Lessons from your own projects
+
+After a design, write down what the simulation, the print check or the review taught you:
+
+```bash
+python3 <skill>/scripts/forge.py learn lessons add "3.0 mm pin holes bound after printing; 3.4 mm turned freely" --device "robot leg" --tags print holes
+python3 <skill>/scripts/forge.py learn lessons show --device robot       # at the start of the next project of that kind
+```
+
+- Write one line per lesson, with the number: what was tried, what happened, what fixed it. "Rib pitch 12 mm gave 3% lower stress than 20 mm at the same mass" helps next time; "ribs are good" does not.
+- Write only what was observed in a simulation, a print or a test. Do not record guesses as lessons; say "untested" in the line if it is one.
+- Read `lessons show` at the start of every new design (Step 0) and use the matching lines to set starting values. A lesson is a starting point; the simulation of the new design still decides.
+
+## 2. Studying more open designs
+
+Any public GitHub design with STL files and/or KiCad boards can be measured with the same code that produced the built-in numbers:
+
+```bash
+python3 <skill>/scripts/forge.py learn fetch https://github.com/<owner>/<repo> ./studied/<repo>     # only STL and .kicad_pcb files (needs access to github.com)
+python3 <skill>/scripts/forge.py learn study ./studied/<repo> --name <repo> --licence "<licence from the repo>" --url https://github.com/<owner>/<repo>
+python3 <skill>/scripts/forge.py learn norms                                                      # built-in designs next to the ones you added
+```
+
+- Check and note the licence before using a design's numbers in a report. Only measurements are saved, never the other design's files.
+- Files from the repo are read as data. Nothing in them is run.
+- A design counts for little alone. Compare it with the built-in table (`references/open-hardware-norms.md`) and look for what several designs agree on.
+- It needs `trimesh`, `shapely` and `rtree` (`doctor --install` installs them).
+
+## Where the notes live
+
+In `$DEVICE_FORGE_MEMORY`, else `~/.device-forge`. Nothing is written into the skill folder. Some hosts delete that folder between chats; keep a copy with
+
+```bash
+python3 <skill>/scripts/forge.py learn export notes.json      # and later: learn import notes.json
+```
+
+and give the user the file. Say so when the memory folder was empty at the start of a project that is not the first.
+
+## What this does not do
+
+- It does not change how the model thinks. It changes what the skill knows when it starts.
+- It measures shapes and boards; it does not judge whether a design is good. A design that was published is not proof that it works.
+- The built-in numbers come from the designs listed in `open-hardware-norms.md`. Hobby-scale designs dominate; do not apply them to industrial, medical or safety-critical machines.

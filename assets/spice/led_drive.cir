@@ -1,0 +1,12 @@
+* LED from a 3.3 V pin through a resistor: current vs supply tolerance. Diode params ~ a green LED (Vf ~ 2.1 V at 5 mA).
+.model LEDG D (IS=1e-20 N=1.8 RS=3)
+V1 vcc 0 3.3
+R1 vcc a 330
+D1 a 0 LEDG
+.control
+op
+print i(V1) v(a)
+let i_ma = -i(V1)*1000
+meas dc dummy MAX v(a)
+.endc
+.end

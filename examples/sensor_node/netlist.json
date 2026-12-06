@@ -1,0 +1,489 @@
+{
+ "name": "temp_node",
+ "rails": {
+  "GND": {
+   "vmin": 0.0,
+   "vmax": 0.0,
+   "ground": true
+  },
+  "VBAT": {
+   "vmin": 3.0,
+   "vmax": 4.2,
+   "ground": false
+  },
+  "3V3": {
+   "vmin": 3.3,
+   "vmax": 3.3,
+   "ground": false
+  }
+ },
+ "parts": {
+  "U1": {
+   "value": "ATtiny1614",
+   "footprint": "SOIC-14",
+   "mpn": "ATTINY1614-SSNR",
+   "mfr": "Microchip",
+   "datasheet": "",
+   "verified": false,
+   "supply": [
+    1.8,
+    5.5
+   ],
+   "group": "mcu",
+   "kind": "",
+   "external": false,
+   "notes": "",
+   "alt": "",
+   "pins": {
+    "1": {
+     "name": "VCC",
+     "type": "pwr_in"
+    },
+    "2": {
+     "name": "PA4",
+     "type": "io"
+    },
+    "3": {
+     "name": "PA5",
+     "type": "io"
+    },
+    "4": {
+     "name": "PA6",
+     "type": "io"
+    },
+    "5": {
+     "name": "PA7",
+     "type": "io"
+    },
+    "6": {
+     "name": "PB3",
+     "type": "io"
+    },
+    "7": {
+     "name": "PB2",
+     "type": "io"
+    },
+    "8": {
+     "name": "SDA",
+     "type": "io"
+    },
+    "9": {
+     "name": "SCL",
+     "type": "io"
+    },
+    "10": {
+     "name": "UPDI",
+     "type": "io"
+    },
+    "11": {
+     "name": "PA1",
+     "type": "io"
+    },
+    "12": {
+     "name": "PA2",
+     "type": "io"
+    },
+    "13": {
+     "name": "LEDPIN",
+     "type": "io"
+    },
+    "14": {
+     "name": "GND",
+     "type": "gnd"
+    }
+   }
+  },
+  "U2": {
+   "value": "LM75BD",
+   "footprint": "SOIC-8",
+   "mpn": "LM75BD,118",
+   "mfr": "NXP",
+   "datasheet": "",
+   "verified": false,
+   "supply": [
+    2.8,
+    5.5
+   ],
+   "group": "sensor",
+   "kind": "",
+   "external": false,
+   "notes": "",
+   "alt": "",
+   "pins": {
+    "1": {
+     "name": "SDA",
+     "type": "io"
+    },
+    "2": {
+     "name": "SCL",
+     "type": "in"
+    },
+    "3": {
+     "name": "OS",
+     "type": "oc"
+    },
+    "4": {
+     "name": "GND",
+     "type": "gnd"
+    },
+    "5": {
+     "name": "A2",
+     "type": "in"
+    },
+    "6": {
+     "name": "A1",
+     "type": "in"
+    },
+    "7": {
+     "name": "A0",
+     "type": "in"
+    },
+    "8": {
+     "name": "VCC",
+     "type": "pwr_in"
+    }
+   }
+  },
+  "U3": {
+   "value": "MCP1700-3302E",
+   "footprint": "SOT-23",
+   "mpn": "MCP1700T-3302E/TT",
+   "mfr": "Microchip",
+   "datasheet": "",
+   "verified": false,
+   "supply": [
+    2.3,
+    6.0
+   ],
+   "group": "power",
+   "kind": "",
+   "external": false,
+   "notes": "",
+   "alt": "",
+   "pins": {
+    "1": {
+     "name": "GND",
+     "type": "gnd"
+    },
+    "2": {
+     "name": "VOUT",
+     "type": "pwr_out"
+    },
+    "3": {
+     "name": "VIN",
+     "type": "pwr_in"
+    }
+   }
+  },
+  "J1": {
+   "value": "battery lead header",
+   "footprint": "PinHeader_1x02_P2.54mm",
+   "mpn": "",
+   "mfr": "",
+   "datasheet": "",
+   "verified": true,
+   "supply": null,
+   "group": "power",
+   "kind": "conn",
+   "external": false,
+   "notes": "",
+   "alt": "",
+   "pins": {
+    "1": {
+     "name": "BAT+",
+     "type": "pwr_out"
+    },
+    "2": {
+     "name": "BAT-",
+     "type": "gnd"
+    }
+   }
+  },
+  "J2": {
+   "value": "UPDI header",
+   "footprint": "PinHeader_1x03_P2.54mm",
+   "mpn": "",
+   "mfr": "",
+   "datasheet": "",
+   "verified": true,
+   "supply": null,
+   "group": "prog",
+   "kind": "conn",
+   "external": false,
+   "notes": "",
+   "alt": "",
+   "pins": {
+    "1": {
+     "name": "UPDI",
+     "type": "passive"
+    },
+    "2": {
+     "name": "3V3",
+     "type": "passive"
+    },
+    "3": {
+     "name": "GND",
+     "type": "passive"
+    }
+   }
+  },
+  "C1": {
+   "value": "1uF",
+   "footprint": "C_0603",
+   "mpn": "",
+   "mfr": "",
+   "datasheet": "",
+   "verified": true,
+   "supply": null,
+   "group": "",
+   "kind": "cap",
+   "external": false,
+   "notes": "",
+   "alt": "",
+   "pins": {
+    "1": {
+     "name": "1",
+     "type": "passive"
+    },
+    "2": {
+     "name": "2",
+     "type": "passive"
+    }
+   }
+  },
+  "C2": {
+   "value": "2.2uF",
+   "footprint": "C_0603",
+   "mpn": "",
+   "mfr": "",
+   "datasheet": "",
+   "verified": true,
+   "supply": null,
+   "group": "",
+   "kind": "cap",
+   "external": false,
+   "notes": "",
+   "alt": "",
+   "pins": {
+    "1": {
+     "name": "1",
+     "type": "passive"
+    },
+    "2": {
+     "name": "2",
+     "type": "passive"
+    }
+   }
+  },
+  "C3": {
+   "value": "100nF",
+   "footprint": "C_0603",
+   "mpn": "",
+   "mfr": "",
+   "datasheet": "",
+   "verified": true,
+   "supply": null,
+   "group": "",
+   "kind": "cap",
+   "external": false,
+   "notes": "",
+   "alt": "",
+   "pins": {
+    "1": {
+     "name": "1",
+     "type": "passive"
+    },
+    "2": {
+     "name": "2",
+     "type": "passive"
+    }
+   }
+  },
+  "C4": {
+   "value": "100nF",
+   "footprint": "C_0603",
+   "mpn": "",
+   "mfr": "",
+   "datasheet": "",
+   "verified": true,
+   "supply": null,
+   "group": "",
+   "kind": "cap",
+   "external": false,
+   "notes": "",
+   "alt": "",
+   "pins": {
+    "1": {
+     "name": "1",
+     "type": "passive"
+    },
+    "2": {
+     "name": "2",
+     "type": "passive"
+    }
+   }
+  },
+  "R1": {
+   "value": "4.7k",
+   "footprint": "R_0603",
+   "mpn": "",
+   "mfr": "",
+   "datasheet": "",
+   "verified": true,
+   "supply": null,
+   "group": "",
+   "kind": "res",
+   "external": false,
+   "notes": "",
+   "alt": "",
+   "pins": {
+    "1": {
+     "name": "1",
+     "type": "passive"
+    },
+    "2": {
+     "name": "2",
+     "type": "passive"
+    }
+   }
+  },
+  "R2": {
+   "value": "4.7k",
+   "footprint": "R_0603",
+   "mpn": "",
+   "mfr": "",
+   "datasheet": "",
+   "verified": true,
+   "supply": null,
+   "group": "",
+   "kind": "res",
+   "external": false,
+   "notes": "",
+   "alt": "",
+   "pins": {
+    "1": {
+     "name": "1",
+     "type": "passive"
+    },
+    "2": {
+     "name": "2",
+     "type": "passive"
+    }
+   }
+  },
+  "R3": {
+   "value": "1k",
+   "footprint": "R_0603",
+   "mpn": "",
+   "mfr": "",
+   "datasheet": "",
+   "verified": true,
+   "supply": null,
+   "group": "",
+   "kind": "res",
+   "external": false,
+   "notes": "",
+   "alt": "",
+   "pins": {
+    "1": {
+     "name": "1",
+     "type": "passive"
+    },
+    "2": {
+     "name": "2",
+     "type": "passive"
+    }
+   }
+  },
+  "LED1": {
+   "value": "green",
+   "footprint": "LED_0603",
+   "mpn": "",
+   "mfr": "",
+   "datasheet": "",
+   "verified": true,
+   "supply": null,
+   "group": "",
+   "kind": "led",
+   "external": false,
+   "notes": "",
+   "alt": "",
+   "pins": {
+    "1": {
+     "name": "K",
+     "type": "passive"
+    },
+    "2": {
+     "name": "A",
+     "type": "passive"
+    }
+   }
+  }
+ },
+ "nets": {
+  "VBAT": [
+   "J1.1",
+   "U3.3",
+   "C1.1"
+  ],
+  "3V3": [
+   "U3.2",
+   "C2.1",
+   "U1.1",
+   "C3.1",
+   "U2.8",
+   "C4.1",
+   "R1.1",
+   "R2.1",
+   "J2.2"
+  ],
+  "GND": [
+   "J1.2",
+   "U3.1",
+   "C1.2",
+   "C2.2",
+   "C3.2",
+   "C4.2",
+   "U1.14",
+   "U2.4",
+   "U2.7",
+   "U2.6",
+   "U2.5",
+   "LED1.1",
+   "J2.3"
+  ],
+  "SDA": [
+   "U1.8",
+   "U2.1",
+   "R1.2"
+  ],
+  "SCL": [
+   "U1.9",
+   "U2.2",
+   "R2.2"
+  ],
+  "UPDI": [
+   "U1.10",
+   "J2.1"
+  ],
+  "LED_DRV": [
+   "U1.13",
+   "R3.1"
+  ],
+  "LED_A": [
+   "R3.2",
+   "LED1.2"
+  ]
+ },
+ "nc": [
+  "U1.11",
+  "U1.12",
+  "U1.2",
+  "U1.3",
+  "U1.4",
+  "U1.5",
+  "U1.6",
+  "U1.7",
+  "U2.3"
+ ]
+}

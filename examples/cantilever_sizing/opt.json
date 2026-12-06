@@ -1,0 +1,12 @@
+{
+  "variables": [
+    {"name": "b", "lo": 3.0, "hi": 20.0, "init": 6.0},
+    {"name": "h", "lo": 3.0, "hi": 10.0, "init": 6.0}
+  ],
+  "objective": {"metric": "cad.mass_g", "sense": "min"},
+  "constraints": [
+    {"metric": "static.max_disp_mm", "op": "<=", "value": 1.5},
+    {"metric": "static.probe.mid", "op": "<=", "value": 45.0}
+  ],
+  "budget": {"max_evals": 24, "init_samples": 8, "patience": 4, "jobs": 2}
+}

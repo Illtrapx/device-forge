@@ -1,0 +1,25 @@
+name: Data contribution
+description: Propose a footprint, machine pattern, material or measurements from an open design
+labels: ["data"]
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Link to the datasheet, the library or the open project the numbers come from.
+    validations:
+      required: true
+  - type: input
+    id: licence
+    attributes:
+      label: Licence of the source
+      description: For an open project, its licence and the commit you measured. We add numbers only, never their files.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What to add
+      description: The package, part, machine, material or numbers, and how they were measured or read.
+    validations:
+      required: true

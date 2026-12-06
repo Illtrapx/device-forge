@@ -1,0 +1,6087 @@
+{
+ "_meta": {
+  "built_on": "2026-12-03",
+  "built_with": "scripts/tools/study_open_hardware.py",
+  "note": "Measurements of other people's published designs, as numbers only: no file of theirs is included. Printed parts are measured with the same code as `forge.py printcheck` (see its limits); mass assumes PLA at 1.24 g/cm3; 'thin' means material narrower than the width, found by cutting along X, Y and Z.",
+  "sources": [
+   {
+    "commit": "141aea7bcac2744d92998e30268c413202a56f96",
+    "files_measured": 40,
+    "licence": "Apache-2.0",
+    "name": "SO-ARM100",
+    "url": "https://github.com/TheRobotStudio/SO-ARM100",
+    "what": "6-axis desktop robot arm (printed links, 6 serial-bus servos)"
+   },
+   {
+    "commit": "286b081fe6f056d87c379b884781ef77ff6a0159",
+    "files_measured": 49,
+    "licence": "CC-BY-SA-4.0",
+    "name": "Thor",
+    "url": "https://github.com/AngelLM/Thor",
+    "what": "6-axis printed robot arm driven by stepper motors"
+   },
+   {
+    "commit": "4bfc33519947e84e561ee64fc46d05c1a4935020",
+    "files_measured": 34,
+    "licence": "CERN-OHL-S-2.0 (hardware)",
+    "name": "PAROL6",
+    "url": "https://github.com/PCrnjak/PAROL6-Desktop-robot-arm",
+    "what": "6-axis printed desktop robot arm (steppers, planetary gearboxes, belts)"
+   },
+   {
+    "commit": "a0d5d1bc91d1b3bc0af6109384d8704f2bf97d10",
+    "files_measured": 126,
+    "licence": "GPL-3.0",
+    "name": "Voron-0",
+    "url": "https://github.com/VoronDesign/Voron-0",
+    "what": "enclosed CoreXY 3D printer (printed frame parts, toolhead, mounts)"
+   },
+   {
+    "commit": "49b40f127852f0315e675f4df8ad38259ec02927",
+    "files_measured": 1,
+    "licence": "Apache-2.0",
+    "name": "open-source-rover",
+    "url": "https://github.com/nasa-jpl/open-source-rover",
+    "what": "six-wheel rocker-bogie rover (laser-cut body, servo-driven steering, control board)"
+   },
+   {
+    "commit": "87b17c531ca57b0bf10e86754e9d6b404b11a131",
+    "files_measured": 7,
+    "licence": "Apache-2.0",
+    "name": "splitflap",
+    "url": "https://github.com/scottbez1/splitflap",
+    "what": "split-flap display (laser-cut and printed parts, stepper drivers, ESP32)"
+   },
+   {
+    "commit": "adc80789fd9723c13d278740ef56f881687efd93",
+    "files_measured": 4,
+    "licence": "Apache-2.0",
+    "name": "moteus",
+    "url": "https://github.com/mjbots/moteus",
+    "what": "brushless motor controllers (dense 4-layer boards, high current)"
+   },
+   {
+    "commit": "c44e8ca7ea87a86ec7910dfe4e8c2a27eb0b1ece",
+    "files_measured": 3,
+    "licence": "MIT",
+    "name": "Drone",
+    "url": "https://github.com/MarkSherstan/Drone",
+    "what": "quadcopter electronics (flight controller, power board, light board)"
+   },
+   {
+    "commit": "24f102c8ee4b9c28789e41e2c1284f9aa9e3df9c",
+    "files_measured": 23,
+    "licence": "CC-BY-SA-3.0",
+    "name": "Hexy",
+    "url": "https://github.com/arcbotics/hexy",
+    "what": "six-legged walking robot (printed parts, hobby servos)"
+   },
+   {
+    "commit": "68044cc3a7621e6c4f3a750f49403a9dfb8dc4e8",
+    "files_measured": 12,
+    "licence": "CC-BY-NC-3.0 (numbers only used)",
+    "name": "Metabot",
+    "url": "https://github.com/resibots/Metabot",
+    "what": "small four-legged robot (printed parts, servos, control board)"
+   },
+   {
+    "commit": "449ad1e237fa419f575ea1bb183716134e02310c",
+    "files_measured": 15,
+    "licence": "Apache-2.0",
+    "name": "sesame-robot",
+    "url": "https://github.com/dorianborian/sesame-robot",
+    "what": "small servo-driven walking robot (printed shell and frame)"
+   },
+   {
+    "commit": "53b14b66d64f25c55f88971c1c1b51656126bd30",
+    "files_measured": 6,
+    "licence": "CERN-OHL-P-2.0",
+    "name": "Easyduino",
+    "url": "https://github.com/Hanqaqa/Easyduino",
+    "what": "six small microcontroller dev boards (Uno, Nano, ESP32, ESP32-S3, Pico, Bluepill)"
+   },
+   {
+    "commit": "66af1522b4fba0ec4a1d7790e66f5e4652208d30",
+    "files_measured": 170,
+    "licence": "BSD-3-Clause",
+    "name": "ODRI-actuator",
+    "url": "https://github.com/open-dynamic-robot-initiative/open_robot_actuator_hardware",
+    "what": "quadruped-robot joint actuator (brushless motor, belt/cable reduction, printed and machined parts)"
+   },
+   {
+    "commit": "529e5ad6892ce3b25015b7cca7f0481b8335a76c",
+    "files_measured": 45,
+    "licence": "GPL-2.0",
+    "name": "Original-Prusa-i3",
+    "url": "https://github.com/prusa3d/Original-Prusa-i3",
+    "what": "Cartesian 3D printer (printed frame, carriage and mounts)"
+   }
+  ]
+ },
+ "boards": [
+  {
+   "board_mm": [
+    50.0,
+    50.0
+   ],
+   "copper_layers": 2,
+   "file": "Drone/PCBs/Power/Power.kicad_pcb",
+   "format_version": "20171130",
+   "min_track_mm": 0.762,
+   "nets": 2,
+   "parts": 12,
+   "parts_on_back": 0,
+   "smallest_smd_pad_mm": 0.6,
+   "smd_parts": 2,
+   "through_hole_drills_mm": {
+    "0.4": 90,
+    "2.2": 4,
+    "4.5": 2
+   },
+   "through_hole_parts": 10,
+   "track_mm": 209,
+   "track_width_mm_by_length": {
+    "0.762": 34,
+    "7.62": 175
+   },
+   "via_count": 21,
+   "vias": {
+    "0.8/0.4": 21
+   },
+   "widest_share": {
+    "0.762": 0.164,
+    "7.62": 0.836
+   },
+   "zones": 2
+  },
+  {
+   "board_mm": [
+    21.0,
+    7.5
+   ],
+   "copper_layers": 2,
+   "file": "Drone/PCBs/Lights/Lights.kicad_pcb",
+   "format_version": "20171130",
+   "min_track_mm": 0.254,
+   "nets": 3,
+   "parts": 6,
+   "parts_on_back": 0,
+   "smallest_smd_pad_mm": 0.6,
+   "smd_parts": 4,
+   "through_hole_drills_mm": {
+    "2.2": 2
+   },
+   "through_hole_parts": 2,
+   "track_mm": 17,
+   "track_width_mm_by_length": {
+    "0.254": 17
+   },
+   "via_count": 2,
+   "vias": {
+    "0.8/0.4": 2
+   },
+   "widest_share": {
+    "0.254": 1.0
+   },
+   "zones": 2
+  },
+  {
+   "board_mm": [
+    50.0,
+    50.0
+   ],
+   "copper_layers": 2,
+   "file": "Drone/PCBs/Flight-Controller/Flight-Controller-PCB.kicad_pcb",
+   "format_version": "20171130",
+   "min_track_mm": 0.254,
+   "nets": 51,
+   "parts": 78,
+   "parts_on_back": 0,
+   "smallest_smd_pad_mm": 0.25,
+   "smd_parts": 73,
+   "through_hole_drills_mm": {
+    "0.6": 2,
+    "0.85": 2,
+    "1.0": 6,
+    "2.2": 4
+   },
+   "through_hole_parts": 5,
+   "track_mm": 1783,
+   "track_width_mm_by_length": {
+    "0.254": 1641,
+    "0.508": 142
+   },
+   "via_count": 80,
+   "vias": {
+    "0.8/0.4": 80
+   },
+   "widest_share": {
+    "0.254": 0.92,
+    "0.508": 0.08
+   },
+   "zones": 2
+  },
+  {
+   "board_mm": null,
+   "copper_layers": 4,
+   "file": "Easyduino/Atmega328p Arduino Uno/Easyduino_Atmega.kicad_pcb",
+   "format_version": "20260206",
+   "min_track_mm": 0.2,
+   "nets": 42,
+   "parts": 38,
+   "parts_on_back": 1,
+   "smallest_smd_pad_mm": 0.3,
+   "smd_parts": 35,
+   "through_hole_drills_mm": {
+    "0.6": 4,
+    "1.0": 40
+   },
+   "through_hole_parts": 3,
+   "track_mm": 1263,
+   "track_width_mm_by_length": {
+    "0.2": 1060,
+    "0.3": 41,
+    "0.4": 37,
+    "0.5": 125
+   },
+   "via_count": 106,
+   "vias": {
+    "0.5/0.3": 104,
+    "0.7/0.5": 2
+   },
+   "widest_share": {
+    "0.2": 0.839,
+    "0.3": 0.033,
+    "0.4": 0.029,
+    "0.5": 0.099
+   },
+   "zones": 9
+  },
+  {
+   "board_mm": null,
+   "copper_layers": 4,
+   "file": "Easyduino/ESP32/Easyduino_ESP32.kicad_pcb",
+   "format_version": "20260206",
+   "min_track_mm": 0.15,
+   "nets": 42,
+   "parts": 29,
+   "parts_on_back": 0,
+   "smallest_smd_pad_mm": 0.25,
+   "smd_parts": 28,
+   "through_hole_drills_mm": {
+    "0.6": 4,
+    "0.8": 38
+   },
+   "through_hole_parts": 1,
+   "track_mm": 602,
+   "track_width_mm_by_length": {
+    "0.15": 2,
+    "0.2": 534,
+    "0.3": 37,
+    "0.4": 22,
+    "0.5": 7
+   },
+   "via_count": 64,
+   "vias": {
+    "0.5/0.3": 62,
+    "0.7/0.4": 2
+   },
+   "widest_share": {
+    "0.2": 0.886,
+    "0.3": 0.062,
+    "0.4": 0.037,
+    "0.5": 0.012
+   },
+   "zones": 6
+  },
+  {
+   "board_mm": [
+    23.0,
+    53.0
+   ],
+   "copper_layers": 4,
+   "file": "Easyduino/STM32F103 Bluepill/Easyduino_STM32F103.kicad_pcb",
+   "format_version": "20260206",
+   "min_track_mm": 0.2,
+   "nets": 47,
+   "parts": 30,
+   "parts_on_back": 2,
+   "smallest_smd_pad_mm": 0.3,
+   "smd_parts": 27,
+   "through_hole_drills_mm": {
+    "0.6": 4,
+    "1.0": 44
+   },
+   "through_hole_parts": 3,
+   "track_mm": 672,
+   "track_width_mm_by_length": {
+    "0.2": 581,
+    "0.3": 24,
+    "0.4": 67
+   },
+   "via_count": 75,
+   "vias": {
+    "0.5/0.3": 73,
+    "0.7/0.5": 2
+   },
+   "widest_share": {
+    "0.2": 0.865,
+    "0.3": 0.036,
+    "0.4": 0.099
+   },
+   "zones": 6
+  },
+  {
+   "board_mm": [
+    21.0,
+    51.0
+   ],
+   "copper_layers": 4,
+   "file": "Easyduino/Raspberry Pi Pico 2040/Easyduino_RP2040.kicad_pcb",
+   "format_version": "20260206",
+   "min_track_mm": 0.15,
+   "nets": 58,
+   "parts": 65,
+   "parts_on_back": 5,
+   "smallest_smd_pad_mm": 0.2,
+   "smd_parts": 62,
+   "through_hole_drills_mm": {
+    "0.6": 4,
+    "1.0": 43
+   },
+   "through_hole_parts": 3,
+   "track_mm": 801,
+   "track_width_mm_by_length": {
+    "0.15": 7,
+    "0.2": 718,
+    "0.25": 12,
+    "0.4": 3,
+    "0.5": 61
+   },
+   "via_count": 88,
+   "vias": {
+    "0.6/0.3": 88
+   },
+   "widest_share": {
+    "0.15": 0.008,
+    "0.2": 0.897,
+    "0.25": 0.015,
+    "0.5": 0.076
+   },
+   "zones": 7
+  },
+  {
+   "board_mm": null,
+   "copper_layers": 4,
+   "file": "Easyduino/Atmega328p Arduino Nano/Easyduino_Atmega_Nano.kicad_pcb",
+   "format_version": "20260206",
+   "min_track_mm": 0.2,
+   "nets": 41,
+   "parts": 31,
+   "parts_on_back": 1,
+   "smallest_smd_pad_mm": 0.25,
+   "smd_parts": 29,
+   "through_hole_drills_mm": {
+    "0.6": 4,
+    "1.0": 30
+   },
+   "through_hole_parts": 2,
+   "track_mm": 679,
+   "track_width_mm_by_length": {
+    "0.2": 602,
+    "0.25": 15,
+    "0.3": 43,
+    "0.4": 14,
+    "0.5": 4
+   },
+   "via_count": 57,
+   "vias": {
+    "0.5/0.3": 57
+   },
+   "widest_share": {
+    "0.2": 0.888,
+    "0.25": 0.023,
+    "0.3": 0.064,
+    "0.4": 0.021
+   },
+   "zones": 3
+  },
+  {
+   "board_mm": null,
+   "copper_layers": 4,
+   "file": "Easyduino/ESP32S3/Easyduino_ESP32S3.kicad_pcb",
+   "format_version": "20260206",
+   "min_track_mm": 0.15,
+   "nets": 57,
+   "parts": 35,
+   "parts_on_back": 0,
+   "smallest_smd_pad_mm": 0.25,
+   "smd_parts": 34,
+   "through_hole_drills_mm": {
+    "0.6": 8,
+    "0.8": 44
+   },
+   "through_hole_parts": 1,
+   "track_mm": 1095,
+   "track_width_mm_by_length": {
+    "0.15": 848,
+    "0.2": 163,
+    "0.3": 51,
+    "0.4": 25,
+    "0.5": 8
+   },
+   "via_count": 137,
+   "vias": {
+    "0.5/0.3": 137
+   },
+   "widest_share": {
+    "0.15": 0.774,
+    "0.2": 0.149,
+    "0.3": 0.047,
+    "0.4": 0.022
+   },
+   "zones": 5
+  },
+  {
+   "board_mm": [
+    40.0,
+    40.0
+   ],
+   "copper_layers": 4,
+   "file": "moteus/hw/r5/moteus_r5.kicad_pcb",
+   "format_version": "20241229",
+   "min_track_mm": 0.127,
+   "nets": 125,
+   "parts": 142,
+   "parts_on_back": 90,
+   "smallest_smd_pad_mm": 0.1524,
+   "smd_parts": 127,
+   "through_hole_drills_mm": {
+    "0.25": 130,
+    "0.5": 1,
+    "0.65": 12,
+    "0.8": 5,
+    "0.91": 18,
+    "1.0": 2,
+    "1.7": 2,
+    "1.91": 5,
+    "3.1": 4
+   },
+   "through_hole_parts": 15,
+   "track_mm": 1340,
+   "track_width_mm_by_length": {
+    "0.127": 16,
+    "0.152": 832,
+    "0.2": 46,
+    "0.216": 28,
+    "0.254": 90,
+    "0.3": 55,
+    "0.32": 1,
+    "0.384": 148,
+    "0.4": 124
+   },
+   "via_count": 692,
+   "vias": {
+    "0.254/0.1016": 16,
+    "0.305/0.1524": 31,
+    "0.307/0.1524": 7,
+    "0.308/0.1524": 21,
+    "0.407/0.254": 64,
+    "0.408/0.254": 2,
+    "0.458/0.254": 30,
+    "0.559/0.254": 521
+   },
+   "widest_share": {
+    "0.152": 0.621,
+    "0.254": 0.068,
+    "0.384": 0.111,
+    "0.4": 0.092
+   },
+   "zones": 82
+  },
+  {
+   "board_mm": [
+    56.0,
+    56.0
+   ],
+   "copper_layers": 6,
+   "file": "moteus/hw/x1/moteus_x1.kicad_pcb",
+   "format_version": "20240108",
+   "min_track_mm": 0.152,
+   "nets": 130,
+   "parts": 187,
+   "parts_on_back": 108,
+   "smallest_smd_pad_mm": 0.2286,
+   "smd_parts": 167,
+   "through_hole_drills_mm": {
+    "0.25": 132,
+    "0.5": 1,
+    "0.65": 12,
+    "0.7": 3,
+    "0.8": 5,
+    "0.91": 20,
+    "1.0": 8,
+    "1.7": 2,
+    "1.91": 5,
+    "3.1": 4
+   },
+   "through_hole_parts": 20,
+   "track_mm": 2293,
+   "track_width_mm_by_length": {
+    "0.152": 182,
+    "0.2": 129,
+    "0.216": 56,
+    "0.254": 1515,
+    "0.3": 98,
+    "0.384": 228,
+    "0.4": 84
+   },
+   "via_count": 1087,
+   "vias": {
+    "0.559/0.254": 1087
+   },
+   "widest_share": {
+    "0.152": 0.08,
+    "0.2": 0.056,
+    "0.254": 0.661,
+    "0.384": 0.099
+   },
+   "zones": 101
+  },
+  {
+   "board_mm": [
+    38.0,
+    38.0
+   ],
+   "copper_layers": 4,
+   "file": "moteus/hw/c1/moteus_c1.kicad_pcb",
+   "format_version": "20221018",
+   "min_track_mm": 0.145,
+   "nets": 100,
+   "parts": 125,
+   "parts_on_back": 64,
+   "smallest_smd_pad_mm": 0.23,
+   "smd_parts": 110,
+   "through_hole_drills_mm": {
+    "0.25": 40,
+    "0.5": 1,
+    "0.65": 12,
+    "0.8": 5,
+    "0.91": 20,
+    "1.0": 2,
+    "1.7": 2,
+    "2.0": 5,
+    "2.6": 4
+   },
+   "through_hole_parts": 15,
+   "track_mm": 1405,
+   "track_width_mm_by_length": {
+    "0.145": 62,
+    "0.152": 870,
+    "0.2": 21,
+    "0.216": 77,
+    "0.25": 6,
+    "0.3": 350,
+    "0.4": 2,
+    "0.5": 7,
+    "0.6": 4,
+    "0.8": 4
+   },
+   "via_count": 290,
+   "vias": {
+    "0.458/0.254": 290
+   },
+   "widest_share": {
+    "0.145": 0.044,
+    "0.152": 0.619,
+    "0.216": 0.055,
+    "0.3": 0.249
+   },
+   "zones": 51
+  },
+  {
+   "board_mm": [
+    24.5,
+    14.0
+   ],
+   "copper_layers": 4,
+   "file": "moteus/hw/mjuart/mjuart.kicad_pcb",
+   "format_version": "20241229",
+   "min_track_mm": 0.2,
+   "nets": 24,
+   "parts": 16,
+   "parts_on_back": 2,
+   "smallest_smd_pad_mm": 0.25,
+   "smd_parts": 16,
+   "through_hole_drills_mm": {},
+   "through_hole_parts": 0,
+   "track_mm": 119,
+   "track_width_mm_by_length": {
+    "0.2": 5,
+    "0.25": 74,
+    "0.3": 15,
+    "0.35": 7,
+    "0.4": 19
+   },
+   "via_count": 37,
+   "vias": {
+    "0.6/0.3": 37
+   },
+   "widest_share": {
+    "0.25": 0.623,
+    "0.3": 0.123,
+    "0.35": 0.056,
+    "0.4": 0.156
+   },
+   "zones": 7
+  },
+  {
+   "board_mm": [
+    220.0,
+    329.2
+   ],
+   "copper_layers": 2,
+   "file": "open-source-rover/electrical/pcb/control_board/Control_Boards.kicad_pcb",
+   "format_version": "20260206",
+   "min_track_mm": 0.25,
+   "nets": 121,
+   "note": "several boards drawn on one sheet (size is the sheet, not one board)",
+   "parts": 148,
+   "parts_on_back": 51,
+   "smallest_smd_pad_mm": null,
+   "smd_parts": 0,
+   "through_hole_drills_mm": {
+    "0.2": 9,
+    "0.76": 22,
+    "0.8": 144,
+    "0.9": 82,
+    "1.0": 56,
+    "1.02": 258,
+    "1.06": 9,
+    "1.1": 3,
+    "1.3": 8,
+    "1.45": 36,
+    "1.5": 2,
+    "2.7": 14
+   },
+   "through_hole_parts": 148,
+   "track_mm": 13285,
+   "track_width_mm_by_length": {
+    "0.25": 10405,
+    "0.5": 817,
+    "1.0": 17,
+    "1.2": 2046
+   },
+   "via_count": 265,
+   "vias": {
+    "0.8/0.4": 265
+   },
+   "widest_share": {
+    "0.25": 0.783,
+    "0.5": 0.062,
+    "1.0": 0.001,
+    "1.2": 0.154
+   },
+   "zones": 12
+  },
+  {
+   "board_mm": [
+    16.3,
+    16.3
+   ],
+   "copper_layers": 2,
+   "file": "splitflap/electronics/sensor/sensor.kicad_pcb",
+   "format_version": "20171130",
+   "min_track_mm": 0.5,
+   "nets": 3,
+   "parts": 3,
+   "parts_on_back": 1,
+   "smallest_smd_pad_mm": null,
+   "smd_parts": 0,
+   "through_hole_drills_mm": {
+    "0.6": 3,
+    "1.0": 3,
+    "4.5": 1
+   },
+   "through_hole_parts": 3,
+   "track_mm": 35,
+   "track_width_mm_by_length": {
+    "0.5": 35
+   },
+   "via_count": 0,
+   "vias": {},
+   "widest_share": {
+    "0.5": 1.0
+   },
+   "zones": 0
+  },
+  {
+   "board_mm": [
+    40.0,
+    20.0
+   ],
+   "copper_layers": 2,
+   "file": "splitflap/electronics/sensor_smd/sensor_smd.kicad_pcb",
+   "format_version": "20211014",
+   "min_track_mm": 0.25,
+   "nets": 5,
+   "parts": 7,
+   "parts_on_back": 2,
+   "smallest_smd_pad_mm": 0.7,
+   "smd_parts": 5,
+   "through_hole_drills_mm": {
+    "0.94": 3
+   },
+   "through_hole_parts": 2,
+   "track_mm": 63,
+   "track_width_mm_by_length": {
+    "0.25": 63
+   },
+   "via_count": 2,
+   "vias": {
+    "0.8/0.4": 2
+   },
+   "widest_share": {
+    "0.25": 1.0
+   },
+   "zones": 1
+  },
+  {
+   "board_mm": [
+    74.9,
+    49.5
+   ],
+   "copper_layers": 2,
+   "file": "splitflap/electronics/chainlinkBuddyTDisplay/chainlinkBuddyTDisplay.kicad_pcb",
+   "format_version": "20171130",
+   "min_track_mm": 0.25,
+   "nets": 21,
+   "parts": 13,
+   "parts_on_back": 1,
+   "smallest_smd_pad_mm": 1.325,
+   "smd_parts": 2,
+   "through_hole_drills_mm": {
+    "1.0": 86,
+    "1.1": 3,
+    "1.2": 3,
+    "3.0": 1,
+    "3.2": 4
+   },
+   "through_hole_parts": 10,
+   "track_mm": 437,
+   "track_width_mm_by_length": {
+    "0.25": 159,
+    "0.5": 277
+   },
+   "via_count": 0,
+   "vias": {},
+   "widest_share": {
+    "0.25": 0.365,
+    "0.5": 0.635
+   },
+   "zones": 1
+  },
+  {
+   "board_mm": [
+    198.1,
+    30.5
+   ],
+   "copper_layers": 2,
+   "file": "splitflap/electronics/chainlinkDriver/chainlinkDriver.kicad_pcb",
+   "format_version": "20171130",
+   "min_track_mm": 0.2,
+   "nets": 83,
+   "parts": 65,
+   "parts_on_back": 0,
+   "smallest_smd_pad_mm": 0.6,
+   "smd_parts": 43,
+   "through_hole_drills_mm": {
+    "0.95": 30,
+    "1.0": 34,
+    "1.5": 6,
+    "3.2": 5
+   },
+   "through_hole_parts": 22,
+   "track_mm": 2630,
+   "track_width_mm_by_length": {
+    "0.2": 1901,
+    "0.25": 93,
+    "0.35": 242,
+    "0.55": 215,
+    "2.0": 173,
+    "4.0": 5
+   },
+   "via_count": 111,
+   "vias": {
+    "0.5/0.3": 93,
+    "0.8/0.4": 18
+   },
+   "widest_share": {
+    "0.2": 0.723,
+    "0.35": 0.092,
+    "0.55": 0.082,
+    "2.0": 0.066
+   },
+   "zones": 9
+  },
+  {
+   "board_mm": [
+    98.4,
+    190.5
+   ],
+   "copper_layers": 2,
+   "file": "splitflap/electronics/chainlinkBase/chainlinkBase.kicad_pcb",
+   "format_version": "20171130",
+   "min_track_mm": 0.16,
+   "nets": 100,
+   "parts": 128,
+   "parts_on_back": 0,
+   "smallest_smd_pad_mm": 0.45,
+   "smd_parts": 96,
+   "through_hole_drills_mm": {
+    "1.0": 79,
+    "1.2": 25,
+    "1.65": 20,
+    "3.2": 4
+   },
+   "through_hole_parts": 27,
+   "track_mm": 4539,
+   "track_width_mm_by_length": {
+    "0.16": 3407,
+    "0.35": 751,
+    "0.5": 381
+   },
+   "via_count": 259,
+   "vias": {
+    "0.8/0.4": 259
+   },
+   "widest_share": {
+    "0.16": 0.751,
+    "0.35": 0.166,
+    "0.5": 0.084
+   },
+   "zones": 26
+  },
+  {
+   "board_mm": [
+    198.1,
+    95.2
+   ],
+   "copper_layers": 2,
+   "file": "splitflap/electronics/chainlinkDriverTester/chainlinkDriverTester.kicad_pcb",
+   "format_version": "20171130",
+   "min_track_mm": 0.15,
+   "nets": 95,
+   "parts": 141,
+   "parts_on_back": 12,
+   "smallest_smd_pad_mm": 0.45,
+   "smd_parts": 32,
+   "through_hole_drills_mm": {
+    "0.95": 30,
+    "1.0": 178,
+    "1.1": 3,
+    "1.2": 2,
+    "1.65": 4,
+    "3.0": 1,
+    "3.2": 16
+   },
+   "through_hole_parts": 108,
+   "track_mm": 4016,
+   "track_width_mm_by_length": {
+    "0.15": 1485,
+    "0.2": 1068,
+    "0.35": 218,
+    "0.55": 557,
+    "0.8": 533,
+    "2.0": 155
+   },
+   "via_count": 97,
+   "vias": {
+    "0.5/0.3": 97
+   },
+   "widest_share": {
+    "0.15": 0.37,
+    "0.2": 0.266,
+    "0.55": 0.139,
+    "0.8": 0.133
+   },
+   "zones": 6
+  },
+  {
+   "board_mm": [
+    33.0,
+    19.0
+   ],
+   "copper_layers": 2,
+   "file": "splitflap/electronics/chainlinkBuddyBreadboard/chainlinkBuddyBreadboard.kicad_pcb",
+   "format_version": "20171130",
+   "min_track_mm": 0.25,
+   "nets": 5,
+   "parts": 2,
+   "parts_on_back": 1,
+   "smallest_smd_pad_mm": null,
+   "smd_parts": 0,
+   "through_hole_drills_mm": {
+    "1.0": 13
+   },
+   "through_hole_parts": 2,
+   "track_mm": 185,
+   "track_width_mm_by_length": {
+    "0.25": 114,
+    "0.5": 70
+   },
+   "via_count": 5,
+   "vias": {
+    "0.8/0.4": 5
+   },
+   "widest_share": {
+    "0.25": 0.619,
+    "0.5": 0.381
+   },
+   "zones": 2
+  }
+ ],
+ "printed_parts": {
+  "all": {
+   "longest_side_mm": {
+    "p10": 24.3,
+    "p50": 59.9,
+    "p90": 184.4
+   },
+   "mass_g_as_pla": {
+    "p10": 1.42,
+    "p50": 12.77,
+    "p90": 88.06
+   },
+   "mean_wall_mm_2V_over_A": {
+    "p10": 1.74,
+    "p50": 2.83,
+    "p90": 6.06
+   },
+   "overhang_pct_as_published": {
+    "p10": 0.0,
+    "p50": 3.8,
+    "p90": 20.44
+   },
+   "overhang_pct_best_orientation": {
+    "p10": 0.0,
+    "p50": 2.4,
+    "p90": 6.5
+   },
+   "parts_measured": 514,
+   "parts_skipped_or_failed": 44,
+   "published_orientation_matches_printcheck_pick": {
+    "matches": 293,
+    "of": 499,
+    "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+   },
+   "published_with_flat_roof_over_10mm": 131,
+   "round_holes": {
+    "count": 3828,
+    "top_diameters_mm": [
+     [
+      3.4,
+      416,
+      0.109
+     ],
+     [
+      2.5,
+      278,
+      0.073
+     ],
+     [
+      2.9,
+      258,
+      0.067
+     ],
+     [
+      2.6,
+      233,
+      0.061
+     ],
+     [
+      3.0,
+      186,
+      0.049
+     ],
+     [
+      3.1,
+      131,
+      0.034
+     ],
+     [
+      3.2,
+      115,
+      0.03
+     ],
+     [
+      6.0,
+      109,
+      0.028
+     ],
+     [
+      4.0,
+      106,
+      0.028
+     ],
+     [
+      3.3,
+      97,
+      0.025
+     ],
+     [
+      5.9,
+      93,
+      0.024
+     ],
+     [
+      5.0,
+      81,
+      0.021
+     ],
+     [
+      1.6,
+      79,
+      0.021
+     ],
+     [
+      4.1,
+      74,
+      0.019
+     ],
+     [
+      5.6,
+      73,
+      0.019
+     ],
+     [
+      4.7,
+      71,
+      0.019
+     ],
+     [
+      2.4,
+      70,
+      0.018
+     ],
+     [
+      2.8,
+      68,
+      0.018
+     ]
+    ]
+   },
+   "share_fitting_220x220x250_bed": 0.971,
+   "thinnest_material_counts": {
+    "below 0.4": 1,
+    "below 0.8": 17,
+    "below 1.2": 69,
+    "below 2": 104,
+    "none below 2.0": 323
+   },
+   "wall_like_surface": {
+    "median_thickness_mm": {
+     "p10": 1.57,
+     "p50": 3.21,
+     "p90": 5.0
+    },
+    "mix_of_wall_like_surface": {
+     "0-0.8 mm": 0.023,
+     "0.8-1.2 mm": 0.057,
+     "1.2-1.6 mm": 0.094,
+     "1.6-2 mm": 0.086,
+     "2-2.4 mm": 0.057,
+     "2.4-3 mm": 0.159,
+     "3-4 mm": 0.165,
+     "4-6 mm": 0.358
+    },
+    "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+    "parts_with_wall_like_surface": 494,
+    "share_of_surface": {
+     "p10": 0.18,
+     "p50": 0.71,
+     "p90": 0.93
+    }
+   }
+  },
+  "by_group": {
+   "Metabot/laser": {
+    "longest_side_mm": {
+     "p10": 36.0,
+     "p50": 61.0,
+     "p90": 123.8
+    },
+    "mass_g_as_pla": {
+     "p10": 1.72,
+     "p50": 4.84,
+     "p90": 22.57
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 2.08,
+     "p50": 2.25,
+     "p90": 2.61
+    },
+    "overhang_pct_as_published": {
+     "p10": 1.7,
+     "p50": 2.5,
+     "p90": 5.14
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 0.0
+    },
+    "parts_measured": 12,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 0,
+     "of": 12,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 0,
+    "round_holes": {
+     "count": 113,
+     "top_diameters_mm": [
+      [
+       4.0,
+       52,
+       0.46
+      ],
+      [
+       5.5,
+       27,
+       0.239
+      ],
+      [
+       3.2,
+       10,
+       0.088
+      ],
+      [
+       3.0,
+       8,
+       0.071
+      ],
+      [
+       4.5,
+       8,
+       0.071
+      ],
+      [
+       4.1,
+       4,
+       0.035
+      ],
+      [
+       6.0,
+       4,
+       0.035
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "none below 2.0": 12
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 3.0,
+      "p50": 3.0,
+      "p90": 3.0
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.002,
+      "0.8-1.2 mm": 0.001,
+      "1.2-1.6 mm": 0.0,
+      "1.6-2 mm": 0.016,
+      "2-2.4 mm": 0.006,
+      "2.4-3 mm": 0.918,
+      "3-4 mm": 0.031,
+      "4-6 mm": 0.026
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 12,
+     "share_of_surface": {
+      "p10": 0.79,
+      "p50": 0.82,
+      "p90": 0.9
+     }
+    }
+   },
+   "ODRI-actuator/actuator_module_v1": {
+    "longest_side_mm": {
+     "p10": 9.75,
+     "p50": 13.25,
+     "p90": 27.0
+    },
+    "mass_g_as_pla": {
+     "p10": 0.19,
+     "p50": 0.6,
+     "p90": 6.71
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 0.97,
+     "p50": 1.77,
+     "p90": 4.09
+    },
+    "overhang_pct_as_published": {
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 10.4
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 8.2
+    },
+    "parts_measured": 16,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 13,
+     "of": 16,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 4,
+    "round_holes": {
+     "count": 41,
+     "top_diameters_mm": [
+      [
+       6.4,
+       6,
+       0.146
+      ],
+      [
+       5.7,
+       6,
+       0.146
+      ],
+      [
+       5.6,
+       6,
+       0.146
+      ],
+      [
+       7.0,
+       6,
+       0.146
+      ],
+      [
+       7.1,
+       6,
+       0.146
+      ],
+      [
+       4.0,
+       3,
+       0.073
+      ],
+      [
+       3.1,
+       2,
+       0.049
+      ],
+      [
+       5.9,
+       1,
+       0.024
+      ],
+      [
+       4.2,
+       1,
+       0.024
+      ],
+      [
+       4.9,
+       1,
+       0.024
+      ],
+      [
+       7.5,
+       1,
+       0.024
+      ],
+      [
+       15.0,
+       1,
+       0.024
+      ],
+      [
+       11.5,
+       1,
+       0.024
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 1.2": 2,
+     "below 2": 5,
+     "none below 2.0": 9
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 1.1,
+      "p50": 2.16,
+      "p90": 4.18
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.048,
+      "0.8-1.2 mm": 0.117,
+      "1.2-1.6 mm": 0.129,
+      "1.6-2 mm": 0.093,
+      "2-2.4 mm": 0.133,
+      "2.4-3 mm": 0.075,
+      "3-4 mm": 0.216,
+      "4-6 mm": 0.188
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 15,
+     "share_of_surface": {
+      "p10": 0.16,
+      "p50": 0.99,
+      "p90": 1.0
+     }
+    }
+   },
+   "ODRI-actuator/biped_6dof_v1": {
+    "longest_side_mm": {
+     "p10": 36.0,
+     "p50": 110.0,
+     "p90": 110.0
+    },
+    "mass_g_as_pla": {
+     "p10": 4.13,
+     "p50": 17.23,
+     "p90": 23.18
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 1.58,
+     "p50": 2.3,
+     "p90": 2.54
+    },
+    "overhang_pct_as_published": {
+     "p10": 1.26,
+     "p50": 3.2,
+     "p90": 37.32
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 1.12,
+     "p50": 2.4,
+     "p90": 4.16
+    },
+    "parts_measured": 13,
+    "parts_skipped_or_failed": 7,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 7,
+     "of": 13,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 4,
+    "round_holes": {
+     "count": 92,
+     "top_diameters_mm": [
+      [
+       3.0,
+       54,
+       0.587
+      ],
+      [
+       2.0,
+       13,
+       0.141
+      ],
+      [
+       5.9,
+       4,
+       0.043
+      ],
+      [
+       2.5,
+       4,
+       0.043
+      ],
+      [
+       1.6,
+       4,
+       0.043
+      ],
+      [
+       2.1,
+       2,
+       0.022
+      ],
+      [
+       1.7,
+       2,
+       0.022
+      ],
+      [
+       24.0,
+       2,
+       0.022
+      ],
+      [
+       25.0,
+       2,
+       0.022
+      ],
+      [
+       8.0,
+       1,
+       0.011
+      ],
+      [
+       9.1,
+       1,
+       0.011
+      ],
+      [
+       3.9,
+       1,
+       0.011
+      ],
+      [
+       15.7,
+       1,
+       0.011
+      ],
+      [
+       2.6,
+       1,
+       0.011
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 1.2": 6,
+     "none below 2.0": 7
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 1.0,
+      "p50": 2.0,
+      "p90": 3.78
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.002,
+      "0.8-1.2 mm": 0.263,
+      "1.2-1.6 mm": 0.037,
+      "1.6-2 mm": 0.078,
+      "2-2.4 mm": 0.025,
+      "2.4-3 mm": 0.298,
+      "3-4 mm": 0.062,
+      "4-6 mm": 0.235
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 13,
+     "share_of_surface": {
+      "p10": 0.74,
+      "p50": 0.91,
+      "p90": 0.93
+     }
+    }
+   },
+   "ODRI-actuator/biped_leg_3dof_v1": {
+    "longest_side_mm": {
+     "p10": 95.76,
+     "p50": 107.76,
+     "p90": 233.25
+    },
+    "mass_g_as_pla": {
+     "p10": 18.11,
+     "p50": 23.27,
+     "p90": 42.71
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 1.77,
+     "p50": 2.0,
+     "p90": 4.33
+    },
+    "overhang_pct_as_published": {
+     "p10": 1.84,
+     "p50": 26.15,
+     "p90": 29.91
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 1.81,
+     "p50": 4.5,
+     "p90": 6.2
+    },
+    "parts_measured": 14,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 4,
+     "of": 14,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 13,
+    "round_holes": {
+     "count": 182,
+     "top_diameters_mm": [
+      [
+       2.6,
+       74,
+       0.407
+      ],
+      [
+       2.5,
+       30,
+       0.165
+      ],
+      [
+       8.0,
+       15,
+       0.082
+      ],
+      [
+       32.0,
+       10,
+       0.055
+      ],
+      [
+       3.0,
+       10,
+       0.055
+      ],
+      [
+       28.5,
+       8,
+       0.044
+      ],
+      [
+       3.1,
+       6,
+       0.033
+      ],
+      [
+       6.0,
+       5,
+       0.027
+      ],
+      [
+       12.0,
+       4,
+       0.022
+      ],
+      [
+       30.9,
+       4,
+       0.022
+      ],
+      [
+       13.7,
+       4,
+       0.022
+      ],
+      [
+       4.8,
+       3,
+       0.016
+      ],
+      [
+       23.0,
+       2,
+       0.011
+      ],
+      [
+       29.0,
+       2,
+       0.011
+      ],
+      [
+       6.2,
+       2,
+       0.011
+      ],
+      [
+       4.0,
+       1,
+       0.005
+      ],
+      [
+       7.0,
+       1,
+       0.005
+      ],
+      [
+       2.4,
+       1,
+       0.005
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 2": 12,
+     "none below 2.0": 2
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 1.5,
+      "p50": 2.0,
+      "p90": 4.22
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.002,
+      "0.8-1.2 mm": 0.015,
+      "1.2-1.6 mm": 0.382,
+      "1.6-2 mm": 0.065,
+      "2-2.4 mm": 0.049,
+      "2.4-3 mm": 0.214,
+      "3-4 mm": 0.072,
+      "4-6 mm": 0.199
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 14,
+     "share_of_surface": {
+      "p10": 0.32,
+      "p50": 0.88,
+      "p90": 0.92
+     }
+    }
+   },
+   "ODRI-actuator/dual_motor_testbed_v1": {
+    "longest_side_mm": {
+     "p10": 42.8,
+     "p50": 200.0,
+     "p90": 210.0
+    },
+    "mass_g_as_pla": {
+     "p10": 7.34,
+     "p50": 103.51,
+     "p90": 313.72
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 2.15,
+     "p50": 4.07,
+     "p90": 7.41
+    },
+    "overhang_pct_as_published": {
+     "p10": 0.2,
+     "p50": 1.0,
+     "p90": 5.4
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 0.2,
+     "p50": 1.0,
+     "p90": 4.85
+    },
+    "parts_measured": 6,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 5,
+     "of": 6,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 3,
+    "round_holes": {
+     "count": 106,
+     "top_diameters_mm": [
+      [
+       2.5,
+       33,
+       0.311
+      ],
+      [
+       4.6,
+       12,
+       0.113
+      ],
+      [
+       3.1,
+       11,
+       0.104
+      ],
+      [
+       5.6,
+       8,
+       0.075
+      ],
+      [
+       3.0,
+       7,
+       0.066
+      ],
+      [
+       13.8,
+       6,
+       0.057
+      ],
+      [
+       2.1,
+       4,
+       0.038
+      ],
+      [
+       5.7,
+       4,
+       0.038
+      ],
+      [
+       3.4,
+       4,
+       0.038
+      ],
+      [
+       4.2,
+       4,
+       0.038
+      ],
+      [
+       5.2,
+       4,
+       0.038
+      ],
+      [
+       6.2,
+       4,
+       0.038
+      ],
+      [
+       4.0,
+       2,
+       0.019
+      ],
+      [
+       12.0,
+       2,
+       0.019
+      ],
+      [
+       1.6,
+       1,
+       0.009
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 1.2": 1,
+     "none below 2.0": 5
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 2.58,
+      "p50": 4.91,
+      "p90": 6.0
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.0,
+      "0.8-1.2 mm": 0.073,
+      "1.2-1.6 mm": 0.065,
+      "1.6-2 mm": 0.022,
+      "2-2.4 mm": 0.01,
+      "2.4-3 mm": 0.107,
+      "3-4 mm": 0.068,
+      "4-6 mm": 0.653
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 6,
+     "share_of_surface": {
+      "p10": 0.54,
+      "p50": 0.81,
+      "p90": 0.89
+     }
+    }
+   },
+   "ODRI-actuator/finger_edu_v1": {
+    "longest_side_mm": {
+     "p10": 29.3,
+     "p50": 123.0,
+     "p90": 229.45
+    },
+    "mass_g_as_pla": {
+     "p10": 3.15,
+     "p50": 23.91,
+     "p90": 97.37
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 1.81,
+     "p50": 3.75,
+     "p90": 4.92
+    },
+    "overhang_pct_as_published": {
+     "p10": 0.91,
+     "p50": 3.35,
+     "p90": 12.16
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 0.91,
+     "p50": 2.7,
+     "p90": 5.42
+    },
+    "parts_measured": 8,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 3,
+     "of": 8,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 0,
+    "round_holes": {
+     "count": 50,
+     "top_diameters_mm": [
+      [
+       2.5,
+       22,
+       0.44
+      ],
+      [
+       9.0,
+       6,
+       0.12
+      ],
+      [
+       4.7,
+       6,
+       0.12
+      ],
+      [
+       5.0,
+       6,
+       0.12
+      ],
+      [
+       3.1,
+       4,
+       0.08
+      ],
+      [
+       6.2,
+       2,
+       0.04
+      ],
+      [
+       23.0,
+       1,
+       0.02
+      ],
+      [
+       20.0,
+       1,
+       0.02
+      ],
+      [
+       3.0,
+       1,
+       0.02
+      ],
+      [
+       25.0,
+       1,
+       0.02
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 2": 2,
+     "none below 2.0": 6
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 1.5,
+      "p50": 4.0,
+      "p90": 6.0
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.001,
+      "0.8-1.2 mm": 0.011,
+      "1.2-1.6 mm": 0.17,
+      "1.6-2 mm": 0.036,
+      "2-2.4 mm": 0.068,
+      "2.4-3 mm": 0.071,
+      "3-4 mm": 0.214,
+      "4-6 mm": 0.429
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 8,
+     "share_of_surface": {
+      "p10": 0.3,
+      "p50": 0.67,
+      "p90": 0.78
+     }
+    }
+   },
+   "ODRI-actuator/foot_contact_switch_v1": {
+    "longest_side_mm": {
+     "p10": 34.1,
+     "p50": 62.5,
+     "p90": 157.3
+    },
+    "mass_g_as_pla": {
+     "p10": 4.18,
+     "p50": 5.19,
+     "p90": 18.26
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 1.8,
+     "p50": 1.89,
+     "p90": 2.03
+    },
+    "overhang_pct_as_published": {
+     "p10": 12.12,
+     "p50": 15.4,
+     "p90": 26.04
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 4.56,
+     "p50": 8.4,
+     "p90": 10.72
+    },
+    "parts_measured": 3,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 1,
+     "of": 3,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 3,
+    "round_holes": {
+     "count": 18,
+     "top_diameters_mm": [
+      [
+       2.6,
+       4,
+       0.222
+      ],
+      [
+       8.0,
+       2,
+       0.111
+      ],
+      [
+       3.1,
+       2,
+       0.111
+      ],
+      [
+       5.6,
+       2,
+       0.111
+      ],
+      [
+       4.8,
+       2,
+       0.111
+      ],
+      [
+       1.5,
+       1,
+       0.056
+      ],
+      [
+       23.0,
+       1,
+       0.056
+      ],
+      [
+       5.2,
+       1,
+       0.056
+      ],
+      [
+       5.1,
+       1,
+       0.056
+      ],
+      [
+       8.9,
+       1,
+       0.056
+      ],
+      [
+       9.8,
+       1,
+       0.056
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 1.2": 1,
+     "below 2": 2
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 1.62,
+      "p50": 1.62,
+      "p90": 2.1
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.004,
+      "0.8-1.2 mm": 0.084,
+      "1.2-1.6 mm": 0.291,
+      "1.6-2 mm": 0.152,
+      "2-2.4 mm": 0.141,
+      "2.4-3 mm": 0.085,
+      "3-4 mm": 0.142,
+      "4-6 mm": 0.101
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 3,
+     "share_of_surface": {
+      "p10": 0.87,
+      "p50": 0.91,
+      "p90": 0.93
+     }
+    }
+   },
+   "ODRI-actuator/general": {
+    "longest_side_mm": {
+     "p10": 45.4,
+     "p50": 195.5,
+     "p90": 277.09
+    },
+    "mass_g_as_pla": {
+     "p10": 5.2,
+     "p50": 63.92,
+     "p90": 101.89
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 2.37,
+     "p50": 7.41,
+     "p90": 8.18
+    },
+    "overhang_pct_as_published": {
+     "p10": 0.3,
+     "p50": 2.3,
+     "p90": 13.72
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 0.0,
+     "p50": 1.7,
+     "p90": 3.46
+    },
+    "parts_measured": 13,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 6,
+     "of": 10,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 2,
+    "round_holes": {
+     "count": 49,
+     "top_diameters_mm": [
+      [
+       1.9,
+       12,
+       0.245
+      ],
+      [
+       2.4,
+       10,
+       0.204
+      ],
+      [
+       3.0,
+       8,
+       0.163
+      ],
+      [
+       3.1,
+       7,
+       0.143
+      ],
+      [
+       6.0,
+       4,
+       0.082
+      ],
+      [
+       5.6,
+       2,
+       0.041
+      ],
+      [
+       18.3,
+       1,
+       0.02
+      ],
+      [
+       18.0,
+       1,
+       0.02
+      ],
+      [
+       19.0,
+       1,
+       0.02
+      ],
+      [
+       14.3,
+       1,
+       0.02
+      ],
+      [
+       12.0,
+       1,
+       0.02
+      ],
+      [
+       14.4,
+       1,
+       0.02
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 0.769,
+    "thinnest_material_counts": {
+     "none below 2.0": 13
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 3.49,
+      "p50": 4.0,
+      "p90": 4.73
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.008,
+      "0.8-1.2 mm": 0.004,
+      "1.2-1.6 mm": 0.019,
+      "1.6-2 mm": 0.045,
+      "2-2.4 mm": 0.035,
+      "2.4-3 mm": 0.077,
+      "3-4 mm": 0.335,
+      "4-6 mm": 0.477
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 13,
+     "share_of_surface": {
+      "p10": 0.03,
+      "p50": 0.04,
+      "p90": 0.91
+     }
+    }
+   },
+   "ODRI-actuator/leg_2dof_v1": {
+    "longest_side_mm": {
+     "p10": 143.6,
+     "p50": 168.3,
+     "p90": 192.46
+    },
+    "mass_g_as_pla": {
+     "p10": 20.99,
+     "p50": 32.46,
+     "p90": 125.0
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 1.79,
+     "p50": 1.97,
+     "p90": 5.01
+    },
+    "overhang_pct_as_published": {
+     "p10": 1.48,
+     "p50": 5.0,
+     "p90": 6.84
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 1.4,
+     "p50": 4.6,
+     "p90": 6.76
+    },
+    "parts_measured": 3,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 2,
+     "of": 3,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 0,
+    "round_holes": {
+     "count": 37,
+     "top_diameters_mm": [
+      [
+       2.6,
+       10,
+       0.27
+      ],
+      [
+       2.5,
+       8,
+       0.216
+      ],
+      [
+       3.1,
+       2,
+       0.054
+      ],
+      [
+       6.2,
+       2,
+       0.054
+      ],
+      [
+       3.0,
+       2,
+       0.054
+      ],
+      [
+       12.0,
+       2,
+       0.054
+      ],
+      [
+       7.0,
+       2,
+       0.054
+      ],
+      [
+       6.0,
+       2,
+       0.054
+      ],
+      [
+       5.3,
+       1,
+       0.027
+      ],
+      [
+       12.2,
+       1,
+       0.027
+      ],
+      [
+       7.2,
+       1,
+       0.027
+      ],
+      [
+       34.8,
+       1,
+       0.027
+      ],
+      [
+       8.0,
+       1,
+       0.027
+      ],
+      [
+       32.0,
+       1,
+       0.027
+      ],
+      [
+       28.5,
+       1,
+       0.027
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 2": 2,
+     "none below 2.0": 1
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 1.57,
+      "p50": 1.75,
+      "p90": 5.15
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.002,
+      "0.8-1.2 mm": 0.014,
+      "1.2-1.6 mm": 0.312,
+      "1.6-2 mm": 0.049,
+      "2-2.4 mm": 0.054,
+      "2.4-3 mm": 0.145,
+      "3-4 mm": 0.041,
+      "4-6 mm": 0.383
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 3,
+     "share_of_surface": {
+      "p10": 0.69,
+      "p50": 0.86,
+      "p90": 0.92
+     }
+    }
+   },
+   "ODRI-actuator/leg_2dof_v2": {
+    "longest_side_mm": {
+     "p10": 169.4,
+     "p50": 187.0,
+     "p90": 198.6
+    },
+    "mass_g_as_pla": {
+     "p10": 17.99,
+     "p50": 28.74,
+     "p90": 36.7
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 1.74,
+     "p50": 2.03,
+     "p90": 4.65
+    },
+    "overhang_pct_as_published": {
+     "p10": 12.55,
+     "p50": 22.8,
+     "p90": 27.0
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 3.5,
+     "p50": 3.85,
+     "p90": 6.65
+    },
+    "parts_measured": 6,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 0,
+     "of": 6,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 5,
+    "round_holes": {
+     "count": 71,
+     "top_diameters_mm": [
+      [
+       2.6,
+       20,
+       0.282
+      ],
+      [
+       2.5,
+       12,
+       0.169
+      ],
+      [
+       3.1,
+       8,
+       0.113
+      ],
+      [
+       8.0,
+       5,
+       0.07
+      ],
+      [
+       6.0,
+       4,
+       0.056
+      ],
+      [
+       6.2,
+       4,
+       0.056
+      ],
+      [
+       7.0,
+       4,
+       0.056
+      ],
+      [
+       29.1,
+       2,
+       0.028
+      ],
+      [
+       12.0,
+       2,
+       0.028
+      ],
+      [
+       28.5,
+       2,
+       0.028
+      ],
+      [
+       32.0,
+       2,
+       0.028
+      ],
+      [
+       18.3,
+       1,
+       0.014
+      ],
+      [
+       18.0,
+       1,
+       0.014
+      ],
+      [
+       19.0,
+       1,
+       0.014
+      ],
+      [
+       14.3,
+       1,
+       0.014
+      ],
+      [
+       14.4,
+       1,
+       0.014
+      ],
+      [
+       4.8,
+       1,
+       0.014
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 2": 4,
+     "none below 2.0": 2
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 1.66,
+      "p50": 1.73,
+      "p90": 3.34
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.001,
+      "0.8-1.2 mm": 0.011,
+      "1.2-1.6 mm": 0.317,
+      "1.6-2 mm": 0.081,
+      "2-2.4 mm": 0.074,
+      "2.4-3 mm": 0.234,
+      "3-4 mm": 0.111,
+      "4-6 mm": 0.172
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 6,
+     "share_of_surface": {
+      "p10": 0.29,
+      "p50": 0.86,
+      "p90": 0.94
+     }
+    }
+   },
+   "ODRI-actuator/leg_3dof_v1": {
+    "longest_side_mm": {
+     "p10": 51.0,
+     "p50": 169.4,
+     "p90": 187.0
+    },
+    "mass_g_as_pla": {
+     "p10": 7.56,
+     "p50": 19.3,
+     "p90": 33.13
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 1.78,
+     "p50": 2.19,
+     "p90": 4.56
+    },
+    "overhang_pct_as_published": {
+     "p10": 3.12,
+     "p50": 10.6,
+     "p90": 26.82
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 2.38,
+     "p50": 4.0,
+     "p90": 6.34
+    },
+    "parts_measured": 13,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 4,
+     "of": 13,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 8,
+    "round_holes": {
+     "count": 136,
+     "top_diameters_mm": [
+      [
+       2.6,
+       46,
+       0.338
+      ],
+      [
+       2.5,
+       27,
+       0.199
+      ],
+      [
+       8.0,
+       10,
+       0.074
+      ],
+      [
+       6.0,
+       6,
+       0.044
+      ],
+      [
+       3.1,
+       6,
+       0.044
+      ],
+      [
+       32.0,
+       5,
+       0.037
+      ],
+      [
+       7.0,
+       5,
+       0.037
+      ],
+      [
+       3.0,
+       4,
+       0.029
+      ],
+      [
+       4.8,
+       4,
+       0.029
+      ],
+      [
+       28.5,
+       3,
+       0.022
+      ],
+      [
+       12.2,
+       2,
+       0.015
+      ],
+      [
+       8.2,
+       2,
+       0.015
+      ],
+      [
+       7.2,
+       2,
+       0.015
+      ],
+      [
+       6.2,
+       2,
+       0.015
+      ],
+      [
+       18.3,
+       1,
+       0.007
+      ],
+      [
+       18.0,
+       1,
+       0.007
+      ],
+      [
+       19.0,
+       1,
+       0.007
+      ],
+      [
+       14.3,
+       1,
+       0.007
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 1.2": 3,
+     "below 2": 4,
+     "none below 2.0": 6
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 1.71,
+      "p50": 2.42,
+      "p90": 4.14
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.003,
+      "0.8-1.2 mm": 0.013,
+      "1.2-1.6 mm": 0.227,
+      "1.6-2 mm": 0.06,
+      "2-2.4 mm": 0.056,
+      "2.4-3 mm": 0.19,
+      "3-4 mm": 0.141,
+      "4-6 mm": 0.31
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 13,
+     "share_of_surface": {
+      "p10": 0.27,
+      "p50": 0.79,
+      "p90": 0.92
+     }
+    }
+   },
+   "ODRI-actuator/leg_test_stand_v1": {
+    "longest_side_mm": {
+     "p10": 32.0,
+     "p50": 124.0,
+     "p90": 210.0
+    },
+    "mass_g_as_pla": {
+     "p10": 4.37,
+     "p50": 58.86,
+     "p90": 218.64
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 2.59,
+     "p50": 5.35,
+     "p90": 8.5
+    },
+    "overhang_pct_as_published": {
+     "p10": 0.0,
+     "p50": 0.8,
+     "p90": 6.8
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 0.0,
+     "p50": 0.6,
+     "p90": 3.31
+    },
+    "parts_measured": 11,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 7,
+     "of": 10,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 3,
+    "round_holes": {
+     "count": 53,
+     "top_diameters_mm": [
+      [
+       3.1,
+       12,
+       0.226
+      ],
+      [
+       2.5,
+       10,
+       0.189
+      ],
+      [
+       5.7,
+       8,
+       0.151
+      ],
+      [
+       5.0,
+       5,
+       0.094
+      ],
+      [
+       3.2,
+       4,
+       0.075
+      ],
+      [
+       5.6,
+       2,
+       0.038
+      ],
+      [
+       15.0,
+       2,
+       0.038
+      ],
+      [
+       25.0,
+       2,
+       0.038
+      ],
+      [
+       19.0,
+       2,
+       0.038
+      ],
+      [
+       14.0,
+       2,
+       0.038
+      ],
+      [
+       21.1,
+       1,
+       0.019
+      ],
+      [
+       5.1,
+       1,
+       0.019
+      ],
+      [
+       15.5,
+       1,
+       0.019
+      ],
+      [
+       6.2,
+       1,
+       0.019
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 0.909,
+    "thinnest_material_counts": {
+     "below 2": 1,
+     "none below 2.0": 10
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 1.96,
+      "p50": 3.5,
+      "p90": 6.0
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.001,
+      "0.8-1.2 mm": 0.0,
+      "1.2-1.6 mm": 0.001,
+      "1.6-2 mm": 0.163,
+      "2-2.4 mm": 0.043,
+      "2.4-3 mm": 0.143,
+      "3-4 mm": 0.166,
+      "4-6 mm": 0.483
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 9,
+     "share_of_surface": {
+      "p10": 0.0,
+      "p50": 0.22,
+      "p90": 0.86
+     }
+    }
+   },
+   "ODRI-actuator/leg_test_stand_v2": {
+    "longest_side_mm": {
+     "p10": 28.4,
+     "p50": 75.0,
+     "p90": 203.6
+    },
+    "mass_g_as_pla": {
+     "p10": 4.04,
+     "p50": 23.19,
+     "p90": 220.97
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 1.69,
+     "p50": 4.55,
+     "p90": 8.36
+    },
+    "overhang_pct_as_published": {
+     "p10": 0.0,
+     "p50": 0.5,
+     "p90": 6.0
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 0.0,
+     "p50": 0.3,
+     "p90": 2.77
+    },
+    "parts_measured": 13,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 9,
+     "of": 12,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 3,
+    "round_holes": {
+     "count": 62,
+     "top_diameters_mm": [
+      [
+       2.5,
+       14,
+       0.226
+      ],
+      [
+       3.1,
+       12,
+       0.194
+      ],
+      [
+       5.7,
+       8,
+       0.129
+      ],
+      [
+       5.0,
+       5,
+       0.081
+      ],
+      [
+       3.2,
+       4,
+       0.065
+      ],
+      [
+       1.6,
+       4,
+       0.065
+      ],
+      [
+       5.6,
+       2,
+       0.032
+      ],
+      [
+       15.0,
+       2,
+       0.032
+      ],
+      [
+       25.0,
+       2,
+       0.032
+      ],
+      [
+       19.0,
+       2,
+       0.032
+      ],
+      [
+       14.0,
+       2,
+       0.032
+      ],
+      [
+       21.1,
+       1,
+       0.016
+      ],
+      [
+       5.1,
+       1,
+       0.016
+      ],
+      [
+       15.5,
+       1,
+       0.016
+      ],
+      [
+       6.2,
+       1,
+       0.016
+      ],
+      [
+       2.6,
+       1,
+       0.016
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 0.923,
+    "thinnest_material_counts": {
+     "below 2": 2,
+     "none below 2.0": 11
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 1.8,
+      "p50": 3.0,
+      "p90": 6.0
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.0,
+      "0.8-1.2 mm": 0.07,
+      "1.2-1.6 mm": 0.021,
+      "1.6-2 mm": 0.221,
+      "2-2.4 mm": 0.036,
+      "2.4-3 mm": 0.127,
+      "3-4 mm": 0.132,
+      "4-6 mm": 0.393
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 11,
+     "share_of_surface": {
+      "p10": 0.01,
+      "p50": 0.43,
+      "p90": 0.94
+     }
+    }
+   },
+   "ODRI-actuator/nyu_finger_v1": {
+    "longest_side_mm": {
+     "p10": 48.75,
+     "p50": 165.7,
+     "p90": 220.19
+    },
+    "mass_g_as_pla": {
+     "p10": 9.5,
+     "p50": 26.93,
+     "p90": 75.1
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 1.71,
+     "p50": 2.15,
+     "p90": 4.27
+    },
+    "overhang_pct_as_published": {
+     "p10": 0.72,
+     "p50": 4.95,
+     "p90": 26.76
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 0.51,
+     "p50": 4.35,
+     "p90": 6.26
+    },
+    "parts_measured": 14,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 6,
+     "of": 14,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 7,
+    "round_holes": {
+     "count": 168,
+     "top_diameters_mm": [
+      [
+       2.5,
+       49,
+       0.292
+      ],
+      [
+       2.6,
+       39,
+       0.232
+      ],
+      [
+       8.0,
+       8,
+       0.048
+      ],
+      [
+       9.0,
+       6,
+       0.036
+      ],
+      [
+       4.7,
+       6,
+       0.036
+      ],
+      [
+       5.0,
+       6,
+       0.036
+      ],
+      [
+       3.1,
+       6,
+       0.036
+      ],
+      [
+       32.0,
+       5,
+       0.03
+      ],
+      [
+       7.0,
+       4,
+       0.024
+      ],
+      [
+       2.0,
+       4,
+       0.024
+      ],
+      [
+       1.6,
+       4,
+       0.024
+      ],
+      [
+       28.5,
+       3,
+       0.018
+      ],
+      [
+       4.8,
+       3,
+       0.018
+      ],
+      [
+       12.2,
+       2,
+       0.012
+      ],
+      [
+       8.2,
+       2,
+       0.012
+      ],
+      [
+       7.2,
+       2,
+       0.012
+      ],
+      [
+       5.7,
+       2,
+       0.012
+      ],
+      [
+       5.6,
+       2,
+       0.012
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 1.2": 2,
+     "below 2": 5,
+     "none below 2.0": 7
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 1.62,
+      "p50": 2.23,
+      "p90": 4.83
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.002,
+      "0.8-1.2 mm": 0.076,
+      "1.2-1.6 mm": 0.2,
+      "1.6-2 mm": 0.12,
+      "2-2.4 mm": 0.046,
+      "2.4-3 mm": 0.149,
+      "3-4 mm": 0.156,
+      "4-6 mm": 0.251
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 14,
+     "share_of_surface": {
+      "p10": 0.43,
+      "p50": 0.84,
+      "p90": 0.94
+     }
+    }
+   },
+   "ODRI-actuator/quadruped_robot_12dof_v1": {
+    "longest_side_mm": {
+     "p10": 21.12,
+     "p50": 80.0,
+     "p90": 180.0
+    },
+    "mass_g_as_pla": {
+     "p10": 3.25,
+     "p50": 14.51,
+     "p90": 36.49
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 1.6,
+     "p50": 1.97,
+     "p90": 3.33
+    },
+    "overhang_pct_as_published": {
+     "p10": 0.8,
+     "p50": 6.2,
+     "p90": 34.2
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 0.6,
+     "p50": 3.5,
+     "p90": 6.2
+    },
+    "parts_measured": 17,
+    "parts_skipped_or_failed": 9,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 10,
+     "of": 17,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 8,
+    "round_holes": {
+     "count": 148,
+     "top_diameters_mm": [
+      [
+       3.0,
+       30,
+       0.203
+      ],
+      [
+       2.5,
+       24,
+       0.162
+      ],
+      [
+       4.7,
+       24,
+       0.162
+      ],
+      [
+       2.0,
+       12,
+       0.081
+      ],
+      [
+       5.8,
+       12,
+       0.081
+      ],
+      [
+       2.8,
+       10,
+       0.068
+      ],
+      [
+       5.0,
+       6,
+       0.041
+      ],
+      [
+       2.9,
+       6,
+       0.041
+      ],
+      [
+       3.1,
+       5,
+       0.034
+      ],
+      [
+       6.0,
+       4,
+       0.027
+      ],
+      [
+       5.1,
+       4,
+       0.027
+      ],
+      [
+       25.0,
+       2,
+       0.014
+      ],
+      [
+       2.7,
+       2,
+       0.014
+      ],
+      [
+       8.4,
+       1,
+       0.007
+      ],
+      [
+       14.3,
+       1,
+       0.007
+      ],
+      [
+       8.1,
+       1,
+       0.007
+      ],
+      [
+       8.0,
+       1,
+       0.007
+      ],
+      [
+       7.9,
+       1,
+       0.007
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 1.2": 4,
+     "below 2": 9,
+     "none below 2.0": 4
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 1.35,
+      "p50": 2.0,
+      "p90": 2.88
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.011,
+      "0.8-1.2 mm": 0.123,
+      "1.2-1.6 mm": 0.296,
+      "1.6-2 mm": 0.104,
+      "2-2.4 mm": 0.036,
+      "2.4-3 mm": 0.129,
+      "3-4 mm": 0.087,
+      "4-6 mm": 0.213
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 16,
+     "share_of_surface": {
+      "p10": 0.56,
+      "p50": 0.85,
+      "p90": 0.9
+     }
+    }
+   },
+   "ODRI-actuator/quadruped_robot_12dof_v1.1": {
+    "longest_side_mm": {
+     "p10": 63.04,
+     "p50": 87.0,
+     "p90": 136.73
+    },
+    "mass_g_as_pla": {
+     "p10": 2.86,
+     "p50": 17.81,
+     "p90": 27.45
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 1.4,
+     "p50": 2.15,
+     "p90": 2.77
+    },
+    "overhang_pct_as_published": {
+     "p10": 0.0,
+     "p50": 5.8,
+     "p90": 26.74
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 0.0,
+     "p50": 1.9,
+     "p90": 4.9
+    },
+    "parts_measured": 7,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 3,
+     "of": 7,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 3,
+    "round_holes": {
+     "count": 93,
+     "top_diameters_mm": [
+      [
+       3.0,
+       22,
+       0.237
+      ],
+      [
+       2.5,
+       20,
+       0.215
+      ],
+      [
+       4.0,
+       12,
+       0.129
+      ],
+      [
+       4.7,
+       8,
+       0.086
+      ],
+      [
+       1.6,
+       8,
+       0.086
+      ],
+      [
+       5.8,
+       4,
+       0.043
+      ],
+      [
+       2.1,
+       3,
+       0.032
+      ],
+      [
+       2.0,
+       3,
+       0.032
+      ],
+      [
+       2.7,
+       2,
+       0.022
+      ],
+      [
+       23.4,
+       2,
+       0.022
+      ],
+      [
+       10.0,
+       2,
+       0.022
+      ],
+      [
+       5.0,
+       2,
+       0.022
+      ],
+      [
+       11.8,
+       1,
+       0.011
+      ],
+      [
+       11.7,
+       1,
+       0.011
+      ],
+      [
+       13.3,
+       1,
+       0.011
+      ],
+      [
+       37.9,
+       1,
+       0.011
+      ],
+      [
+       38.0,
+       1,
+       0.011
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 0.8": 1,
+     "below 1.2": 1,
+     "below 2": 2,
+     "none below 2.0": 3
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 1.1,
+      "p50": 2.0,
+      "p90": 4.4
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.109,
+      "0.8-1.2 mm": 0.04,
+      "1.2-1.6 mm": 0.142,
+      "1.6-2 mm": 0.211,
+      "2-2.4 mm": 0.038,
+      "2.4-3 mm": 0.044,
+      "3-4 mm": 0.179,
+      "4-6 mm": 0.237
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 7,
+     "share_of_surface": {
+      "p10": 0.81,
+      "p50": 0.87,
+      "p90": 0.92
+     }
+    }
+   },
+   "ODRI-actuator/quadruped_robot_8dof_v1": {
+    "longest_side_mm": {
+     "p10": 384.62,
+     "p50": 384.62,
+     "p90": 384.62
+    },
+    "mass_g_as_pla": {
+     "p10": 128.78,
+     "p50": 128.78,
+     "p90": 128.78
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 2.15,
+     "p50": 2.15,
+     "p90": 2.15
+    },
+    "overhang_pct_as_published": {
+     "p10": 23.1,
+     "p50": 23.1,
+     "p90": 23.1
+    },
+    "overhang_pct_best_orientation": {},
+    "parts_measured": 1,
+    "parts_skipped_or_failed": 7,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 0,
+     "of": 0,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 0,
+    "round_holes": {
+     "count": 18,
+     "top_diameters_mm": [
+      [
+       2.5,
+       12,
+       0.667
+      ],
+      [
+       5.0,
+       6,
+       0.333
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 0.0,
+    "thinnest_material_counts": {
+     "none below 2.0": 1
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 2.0,
+      "p50": 2.0,
+      "p90": 2.0
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.008,
+      "0.8-1.2 mm": 0.006,
+      "1.2-1.6 mm": 0.002,
+      "1.6-2 mm": 0.853,
+      "2-2.4 mm": 0.049,
+      "2.4-3 mm": 0.018,
+      "3-4 mm": 0.014,
+      "4-6 mm": 0.049
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 1,
+     "share_of_surface": {
+      "p10": 0.95,
+      "p50": 0.95,
+      "p90": 0.95
+     }
+    }
+   },
+   "ODRI-actuator/quadruped_robot_8dof_v2": {
+    "longest_side_mm": {
+     "p10": 11.6,
+     "p50": 222.34,
+     "p90": 288.84
+    },
+    "mass_g_as_pla": {
+     "p10": 0.2,
+     "p50": 44.42,
+     "p90": 72.8
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 1.1,
+     "p50": 3.04,
+     "p90": 7.62
+    },
+    "overhang_pct_as_published": {
+     "p10": 0.0,
+     "p50": 8.15,
+     "p90": 13.34
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 0.0,
+     "p50": 1.3,
+     "p90": 7.38
+    },
+    "parts_measured": 10,
+    "parts_skipped_or_failed": 5,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 3,
+     "of": 5,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 2,
+    "round_holes": {
+     "count": 81,
+     "top_diameters_mm": [
+      [
+       3.0,
+       30,
+       0.37
+      ],
+      [
+       3.3,
+       18,
+       0.222
+      ],
+      [
+       6.0,
+       11,
+       0.136
+      ],
+      [
+       2.1,
+       11,
+       0.136
+      ],
+      [
+       3.1,
+       5,
+       0.062
+      ],
+      [
+       1.7,
+       3,
+       0.037
+      ],
+      [
+       2.6,
+       2,
+       0.025
+      ],
+      [
+       2.9,
+       1,
+       0.012
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 0.5,
+    "thinnest_material_counts": {
+     "below 2": 5,
+     "none below 2.0": 5
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 1.2,
+      "p50": 5.0,
+      "p90": 5.0
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.002,
+      "0.8-1.2 mm": 0.18,
+      "1.2-1.6 mm": 0.154,
+      "1.6-2 mm": 0.102,
+      "2-2.4 mm": 0.021,
+      "2.4-3 mm": 0.035,
+      "3-4 mm": 0.03,
+      "4-6 mm": 0.476
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 9,
+     "share_of_surface": {
+      "p10": 0.32,
+      "p50": 0.59,
+      "p90": 0.91
+     }
+    }
+   },
+   "ODRI-actuator/tri_finger_edu_v1": {
+    "longest_side_mm": {
+     "p10": 105.29,
+     "p50": 108.44,
+     "p90": 111.59
+    },
+    "mass_g_as_pla": {
+     "p10": 124.12,
+     "p50": 134.99,
+     "p90": 145.86
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 6.22,
+     "p50": 6.34,
+     "p90": 6.45
+    },
+    "overhang_pct_as_published": {
+     "p10": 1.35,
+     "p50": 3.95,
+     "p90": 6.55
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 1.35,
+     "p50": 3.95,
+     "p90": 6.55
+    },
+    "parts_measured": 2,
+    "parts_skipped_or_failed": 9,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 2,
+     "of": 2,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 1,
+    "round_holes": {
+     "count": 4,
+     "top_diameters_mm": [
+      [
+       6.5,
+       3,
+       0.75
+      ],
+      [
+       8.0,
+       1,
+       0.25
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "none below 2.0": 2
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 4.99,
+      "p50": 5.0,
+      "p90": 5.0
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.0,
+      "0.8-1.2 mm": 0.0,
+      "1.2-1.6 mm": 0.0,
+      "1.6-2 mm": 0.043,
+      "2-2.4 mm": 0.021,
+      "2.4-3 mm": 0.011,
+      "3-4 mm": 0.131,
+      "4-6 mm": 0.793
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 2,
+     "share_of_surface": {
+      "p10": 0.05,
+      "p50": 0.17,
+      "p90": 0.29
+     }
+    }
+   },
+   "Original-Prusa-i3/STL": {
+    "longest_side_mm": {
+     "p10": 18.93,
+     "p50": 39.0,
+     "p90": 107.0
+    },
+    "mass_g_as_pla": {
+     "p10": 1.1,
+     "p50": 6.36,
+     "p90": 55.92
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 1.57,
+     "p50": 2.56,
+     "p90": 3.95
+    },
+    "overhang_pct_as_published": {
+     "p10": 1.24,
+     "p50": 3.9,
+     "p90": 7.94
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 1.08,
+     "p50": 3.2,
+     "p90": 6.56
+    },
+    "parts_measured": 45,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 36,
+     "of": 45,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 3,
+    "round_holes": {
+     "count": 303,
+     "top_diameters_mm": [
+      [
+       3.3,
+       51,
+       0.168
+      ],
+      [
+       3.2,
+       30,
+       0.099
+      ],
+      [
+       3.4,
+       21,
+       0.069
+      ],
+      [
+       3.5,
+       19,
+       0.063
+      ],
+      [
+       6.4,
+       15,
+       0.05
+      ],
+      [
+       6.2,
+       11,
+       0.036
+      ],
+      [
+       3.8,
+       11,
+       0.036
+      ],
+      [
+       5.6,
+       10,
+       0.033
+      ],
+      [
+       3.6,
+       9,
+       0.03
+      ],
+      [
+       5.7,
+       8,
+       0.026
+      ],
+      [
+       4.1,
+       7,
+       0.023
+      ],
+      [
+       3.1,
+       7,
+       0.023
+      ],
+      [
+       2.8,
+       7,
+       0.023
+      ],
+      [
+       5.9,
+       7,
+       0.023
+      ],
+      [
+       2.0,
+       6,
+       0.02
+      ],
+      [
+       2.4,
+       5,
+       0.017
+      ],
+      [
+       6.3,
+       5,
+       0.017
+      ],
+      [
+       6.0,
+       4,
+       0.013
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 0.4": 1,
+     "below 0.8": 8,
+     "below 1.2": 15,
+     "below 2": 6,
+     "none below 2.0": 15
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 1.75,
+      "p50": 3.0,
+      "p90": 4.04
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.051,
+      "0.8-1.2 mm": 0.078,
+      "1.2-1.6 mm": 0.079,
+      "1.6-2 mm": 0.124,
+      "2-2.4 mm": 0.064,
+      "2.4-3 mm": 0.134,
+      "3-4 mm": 0.196,
+      "4-6 mm": 0.275
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 39,
+     "share_of_surface": {
+      "p10": 0.3,
+      "p50": 0.63,
+      "p90": 0.9
+     }
+    }
+   },
+   "PAROL6/BASE": {
+    "longest_side_mm": {
+     "p10": 60.71,
+     "p50": 84.97,
+     "p90": 123.48
+    },
+    "mass_g_as_pla": {
+     "p10": 8.12,
+     "p50": 22.49,
+     "p90": 125.47
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 1.88,
+     "p50": 2.22,
+     "p90": 3.45
+    },
+    "overhang_pct_as_published": {
+     "p10": 3.82,
+     "p50": 17.9,
+     "p90": 31.77
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 0.23,
+     "p50": 0.55,
+     "p90": 0.94
+    },
+    "parts_measured": 4,
+    "parts_skipped_or_failed": 1,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 1,
+     "of": 4,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 3,
+    "round_holes": {
+     "count": 10,
+     "top_diameters_mm": [
+      [
+       2.8,
+       4,
+       0.4
+      ],
+      [
+       6.0,
+       3,
+       0.3
+      ],
+      [
+       3.2,
+       3,
+       0.3
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 1.2": 2,
+     "below 2": 1,
+     "none below 2.0": 1
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 1.3,
+      "p50": 2.15,
+      "p90": 4.19
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.018,
+      "0.8-1.2 mm": 0.215,
+      "1.2-1.6 mm": 0.006,
+      "1.6-2 mm": 0.328,
+      "2-2.4 mm": 0.215,
+      "2.4-3 mm": 0.05,
+      "3-4 mm": 0.018,
+      "4-6 mm": 0.149
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 4,
+     "share_of_surface": {
+      "p10": 0.65,
+      "p50": 0.77,
+      "p90": 0.9
+     }
+    }
+   },
+   "PAROL6/ELBOW": {
+    "longest_side_mm": {
+     "p10": 22.23,
+     "p50": 48.0,
+     "p90": 91.01
+    },
+    "mass_g_as_pla": {
+     "p10": 2.01,
+     "p50": 5.21,
+     "p90": 212.62
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 1.81,
+     "p50": 2.99,
+     "p90": 7.39
+    },
+    "overhang_pct_as_published": {
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 8.86
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 0.0,
+     "p50": 0.0,
+     "p90": 4.08
+    },
+    "parts_measured": 5,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 3,
+     "of": 5,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 1,
+    "round_holes": {
+     "count": 14,
+     "top_diameters_mm": [
+      [
+       3.2,
+       6,
+       0.429
+      ],
+      [
+       6.5,
+       4,
+       0.286
+      ],
+      [
+       12.0,
+       1,
+       0.071
+      ],
+      [
+       12.8,
+       1,
+       0.071
+      ],
+      [
+       3.0,
+       1,
+       0.071
+      ],
+      [
+       2.8,
+       1,
+       0.071
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "none below 2.0": 5
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 2.82,
+      "p50": 3.82,
+      "p90": 4.54
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.031,
+      "0.8-1.2 mm": 0.027,
+      "1.2-1.6 mm": 0.031,
+      "1.6-2 mm": 0.029,
+      "2-2.4 mm": 0.038,
+      "2.4-3 mm": 0.319,
+      "3-4 mm": 0.119,
+      "4-6 mm": 0.406
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 5,
+     "share_of_surface": {
+      "p10": 0.15,
+      "p50": 0.76,
+      "p90": 0.88
+     }
+    }
+   },
+   "PAROL6/FOREARM": {
+    "longest_side_mm": {
+     "p10": 77.66,
+     "p50": 102.61,
+     "p90": 127.56
+    },
+    "mass_g_as_pla": {
+     "p10": 36.87,
+     "p50": 94.4,
+     "p90": 151.94
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 3.29,
+     "p50": 4.7,
+     "p90": 6.11
+    },
+    "overhang_pct_as_published": {
+     "p10": 15.0,
+     "p50": 19.8,
+     "p90": 24.6
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 4.17,
+     "p50": 4.45,
+     "p90": 4.73
+    },
+    "parts_measured": 2,
+    "parts_skipped_or_failed": 3,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 0,
+     "of": 2,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 2,
+    "round_holes": {
+     "count": 24,
+     "top_diameters_mm": [
+      [
+       2.8,
+       10,
+       0.417
+      ],
+      [
+       3.2,
+       8,
+       0.333
+      ],
+      [
+       6.0,
+       4,
+       0.167
+      ],
+      [
+       3.0,
+       1,
+       0.042
+      ],
+      [
+       7.0,
+       1,
+       0.042
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 2": 1,
+     "none below 2.0": 1
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 3.1,
+      "p50": 3.5,
+      "p90": 3.9
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.005,
+      "0.8-1.2 mm": 0.003,
+      "1.2-1.6 mm": 0.087,
+      "1.6-2 mm": 0.015,
+      "2-2.4 mm": 0.049,
+      "2.4-3 mm": 0.47,
+      "3-4 mm": 0.141,
+      "4-6 mm": 0.231
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 2,
+     "share_of_surface": {
+      "p10": 0.23,
+      "p50": 0.47,
+      "p90": 0.7
+     }
+    }
+   },
+   "PAROL6/GRIPPER_ATTACHMENTS": {
+    "longest_side_mm": {
+     "p10": 34.24,
+     "p50": 54.1,
+     "p90": 55.0
+    },
+    "mass_g_as_pla": {
+     "p10": 15.74,
+     "p50": 40.18,
+     "p90": 44.26
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 3.63,
+     "p50": 5.56,
+     "p90": 6.83
+    },
+    "overhang_pct_as_published": {
+     "p10": 7.26,
+     "p50": 8.1,
+     "p90": 18.82
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 1.04,
+     "p50": 1.4,
+     "p90": 2.06
+    },
+    "parts_measured": 5,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 0,
+     "of": 5,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 4,
+    "round_holes": {
+     "count": 34,
+     "top_diameters_mm": [
+      [
+       4.8,
+       7,
+       0.206
+      ],
+      [
+       3.5,
+       6,
+       0.176
+      ],
+      [
+       7.2,
+       4,
+       0.118
+      ],
+      [
+       5.0,
+       4,
+       0.118
+      ],
+      [
+       6.0,
+       4,
+       0.118
+      ],
+      [
+       5.5,
+       2,
+       0.059
+      ],
+      [
+       3.2,
+       2,
+       0.059
+      ],
+      [
+       35.0,
+       2,
+       0.059
+      ],
+      [
+       10.0,
+       2,
+       0.059
+      ],
+      [
+       12.0,
+       1,
+       0.029
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "none below 2.0": 5
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 3.72,
+      "p50": 3.94,
+      "p90": 4.0
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.002,
+      "0.8-1.2 mm": 0.057,
+      "1.2-1.6 mm": 0.046,
+      "1.6-2 mm": 0.029,
+      "2-2.4 mm": 0.048,
+      "2.4-3 mm": 0.181,
+      "3-4 mm": 0.254,
+      "4-6 mm": 0.384
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 5,
+     "share_of_surface": {
+      "p10": 0.06,
+      "p50": 0.13,
+      "p90": 0.5
+     }
+    }
+   },
+   "PAROL6/SHOULDER": {
+    "longest_side_mm": {
+     "p10": 40.57,
+     "p50": 50.8,
+     "p90": 176.14
+    },
+    "mass_g_as_pla": {
+     "p10": 3.73,
+     "p50": 22.66,
+     "p90": 149.74
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 2.22,
+     "p50": 4.19,
+     "p90": 7.37
+    },
+    "overhang_pct_as_published": {
+     "p10": 0.0,
+     "p50": 8.65,
+     "p90": 20.56
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 0.0,
+     "p50": 0.45,
+     "p90": 5.46
+    },
+    "parts_measured": 8,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 3,
+     "of": 8,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 2,
+    "round_holes": {
+     "count": 43,
+     "top_diameters_mm": [
+      [
+       4.2,
+       11,
+       0.256
+      ],
+      [
+       3.8,
+       7,
+       0.163
+      ],
+      [
+       7.2,
+       6,
+       0.14
+      ],
+      [
+       3.2,
+       5,
+       0.116
+      ],
+      [
+       6.0,
+       5,
+       0.116
+      ],
+      [
+       16.0,
+       2,
+       0.047
+      ],
+      [
+       1.8,
+       2,
+       0.047
+      ],
+      [
+       4.0,
+       2,
+       0.047
+      ],
+      [
+       17.1,
+       1,
+       0.023
+      ],
+      [
+       18.3,
+       1,
+       0.023
+      ],
+      [
+       7.0,
+       1,
+       0.023
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "none below 2.0": 8
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 2.49,
+      "p50": 3.85,
+      "p90": 4.98
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.015,
+      "0.8-1.2 mm": 0.013,
+      "1.2-1.6 mm": 0.053,
+      "1.6-2 mm": 0.075,
+      "2-2.4 mm": 0.04,
+      "2.4-3 mm": 0.183,
+      "3-4 mm": 0.163,
+      "4-6 mm": 0.456
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 8,
+     "share_of_surface": {
+      "p10": 0.1,
+      "p50": 0.31,
+      "p90": 0.78
+     }
+    }
+   },
+   "PAROL6/UPPER_ARM": {
+    "longest_side_mm": {
+     "p10": 39.97,
+     "p50": 47.0,
+     "p90": 99.1
+    },
+    "mass_g_as_pla": {
+     "p10": 4.41,
+     "p50": 13.09,
+     "p90": 37.25
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 1.86,
+     "p50": 3.4,
+     "p90": 6.52
+    },
+    "overhang_pct_as_published": {
+     "p10": 1.62,
+     "p50": 10.9,
+     "p90": 19.74
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 0.0,
+     "p50": 0.6,
+     "p90": 4.32
+    },
+    "parts_measured": 7,
+    "parts_skipped_or_failed": 2,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 3,
+     "of": 7,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 2,
+    "round_holes": {
+     "count": 35,
+     "top_diameters_mm": [
+      [
+       3.2,
+       6,
+       0.171
+      ],
+      [
+       6.0,
+       5,
+       0.143
+      ],
+      [
+       3.7,
+       4,
+       0.114
+      ],
+      [
+       4.2,
+       4,
+       0.114
+      ],
+      [
+       2.8,
+       4,
+       0.114
+      ],
+      [
+       7.5,
+       4,
+       0.114
+      ],
+      [
+       6.3,
+       3,
+       0.086
+      ],
+      [
+       4.5,
+       2,
+       0.057
+      ],
+      [
+       3.1,
+       1,
+       0.029
+      ],
+      [
+       5.5,
+       1,
+       0.029
+      ],
+      [
+       9.0,
+       1,
+       0.029
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 0.8": 1,
+     "below 2": 1,
+     "none below 2.0": 5
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 1.47,
+      "p50": 2.5,
+      "p90": 4.52
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.088,
+      "0.8-1.2 mm": 0.101,
+      "1.2-1.6 mm": 0.094,
+      "1.6-2 mm": 0.102,
+      "2-2.4 mm": 0.05,
+      "2.4-3 mm": 0.15,
+      "3-4 mm": 0.182,
+      "4-6 mm": 0.234
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 7,
+     "share_of_surface": {
+      "p10": 0.24,
+      "p50": 0.58,
+      "p90": 0.93
+     }
+    }
+   },
+   "SO-ARM100/SO100": {
+    "longest_side_mm": {
+     "p10": 51.0,
+     "p50": 85.16,
+     "p90": 130.7
+    },
+    "mass_g_as_pla": {
+     "p10": 11.28,
+     "p50": 37.77,
+     "p90": 149.64
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 2.74,
+     "p50": 3.89,
+     "p90": 8.52
+    },
+    "overhang_pct_as_published": {
+     "p10": 0.7,
+     "p50": 2.1,
+     "p90": 11.8
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 0.0,
+     "p50": 2.1,
+     "p90": 5.72
+    },
+    "parts_measured": 25,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 17,
+     "of": 25,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 5,
+    "round_holes": {
+     "count": 221,
+     "top_diameters_mm": [
+      [
+       4.1,
+       37,
+       0.167
+      ],
+      [
+       1.6,
+       34,
+       0.154
+      ],
+      [
+       5.6,
+       23,
+       0.104
+      ],
+      [
+       2.1,
+       21,
+       0.095
+      ],
+      [
+       5.2,
+       21,
+       0.095
+      ],
+      [
+       3.3,
+       10,
+       0.045
+      ],
+      [
+       3.1,
+       8,
+       0.036
+      ],
+      [
+       3.7,
+       8,
+       0.036
+      ],
+      [
+       5.4,
+       8,
+       0.036
+      ],
+      [
+       1.5,
+       8,
+       0.036
+      ],
+      [
+       3.2,
+       6,
+       0.027
+      ],
+      [
+       4.2,
+       6,
+       0.027
+      ],
+      [
+       9.6,
+       4,
+       0.018
+      ],
+      [
+       8.9,
+       4,
+       0.018
+      ],
+      [
+       3.4,
+       4,
+       0.018
+      ],
+      [
+       6.2,
+       4,
+       0.018
+      ],
+      [
+       13.4,
+       3,
+       0.014
+      ],
+      [
+       17.2,
+       2,
+       0.009
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 2": 2,
+     "none below 2.0": 23
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 3.0,
+      "p50": 4.33,
+      "p90": 4.8
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.009,
+      "0.8-1.2 mm": 0.018,
+      "1.2-1.6 mm": 0.018,
+      "1.6-2 mm": 0.03,
+      "2-2.4 mm": 0.052,
+      "2.4-3 mm": 0.213,
+      "3-4 mm": 0.237,
+      "4-6 mm": 0.423
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 25,
+     "share_of_surface": {
+      "p10": 0.18,
+      "p50": 0.38,
+      "p90": 0.76
+     }
+    }
+   },
+   "SO-ARM100/SO101": {
+    "longest_side_mm": {
+     "p10": 52.63,
+     "p50": 80.2,
+     "p90": 122.79
+    },
+    "mass_g_as_pla": {
+     "p10": 12.47,
+     "p50": 40.05,
+     "p90": 133.37
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 2.99,
+     "p50": 4.79,
+     "p90": 8.32
+    },
+    "overhang_pct_as_published": {
+     "p10": 0.44,
+     "p50": 17.3,
+     "p90": 21.96
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 0.44,
+     "p50": 2.7,
+     "p90": 8.14
+    },
+    "parts_measured": 15,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 3,
+     "of": 15,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 12,
+    "round_holes": {
+     "count": 155,
+     "top_diameters_mm": [
+      [
+       1.5,
+       22,
+       0.142
+      ],
+      [
+       4.1,
+       20,
+       0.129
+      ],
+      [
+       2.1,
+       17,
+       0.11
+      ],
+      [
+       5.6,
+       16,
+       0.103
+      ],
+      [
+       5.2,
+       13,
+       0.084
+      ],
+      [
+       3.3,
+       12,
+       0.077
+      ],
+      [
+       3.2,
+       10,
+       0.065
+      ],
+      [
+       1.6,
+       10,
+       0.065
+      ],
+      [
+       3.1,
+       8,
+       0.052
+      ],
+      [
+       6.2,
+       8,
+       0.052
+      ],
+      [
+       5.4,
+       6,
+       0.039
+      ],
+      [
+       3.6,
+       4,
+       0.026
+      ],
+      [
+       10.0,
+       2,
+       0.013
+      ],
+      [
+       5.9,
+       2,
+       0.013
+      ],
+      [
+       2.0,
+       2,
+       0.013
+      ],
+      [
+       11.3,
+       1,
+       0.006
+      ],
+      [
+       11.4,
+       1,
+       0.006
+      ],
+      [
+       4.0,
+       1,
+       0.006
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 1.2": 1,
+     "none below 2.0": 14
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 2.98,
+      "p50": 4.25,
+      "p90": 5.48
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.01,
+      "0.8-1.2 mm": 0.021,
+      "1.2-1.6 mm": 0.03,
+      "1.6-2 mm": 0.026,
+      "2-2.4 mm": 0.044,
+      "2.4-3 mm": 0.19,
+      "3-4 mm": 0.27,
+      "4-6 mm": 0.409
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 15,
+     "share_of_surface": {
+      "p10": 0.18,
+      "p50": 0.38,
+      "p90": 0.75
+     }
+    }
+   },
+   "Thor/stl": {
+    "longest_side_mm": {
+     "p10": 24.0,
+     "p50": 65.0,
+     "p90": 196.0
+    },
+    "mass_g_as_pla": {
+     "p10": 1.18,
+     "p50": 27.46,
+     "p90": 293.37
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 1.92,
+     "p50": 3.79,
+     "p90": 5.44
+    },
+    "overhang_pct_as_published": {
+     "p10": 0.0,
+     "p50": 1.7,
+     "p90": 14.9
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 0.0,
+     "p50": 1.4,
+     "p90": 7.3
+    },
+    "parts_measured": 49,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 32,
+     "of": 45,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 17,
+    "round_holes": {
+     "count": 373,
+     "top_diameters_mm": [
+      [
+       3.4,
+       182,
+       0.488
+      ],
+      [
+       5.9,
+       78,
+       0.209
+      ],
+      [
+       6.1,
+       47,
+       0.126
+      ],
+      [
+       16.4,
+       9,
+       0.024
+      ],
+      [
+       6.0,
+       9,
+       0.024
+      ],
+      [
+       10.0,
+       8,
+       0.021
+      ],
+      [
+       7.6,
+       4,
+       0.011
+      ],
+      [
+       24.0,
+       3,
+       0.008
+      ],
+      [
+       8.4,
+       3,
+       0.008
+      ],
+      [
+       3.0,
+       2,
+       0.005
+      ],
+      [
+       5.0,
+       2,
+       0.005
+      ],
+      [
+       38.0,
+       2,
+       0.005
+      ],
+      [
+       2.5,
+       2,
+       0.005
+      ],
+      [
+       4.1,
+       2,
+       0.005
+      ],
+      [
+       2.4,
+       2,
+       0.005
+      ],
+      [
+       9.3,
+       1,
+       0.003
+      ],
+      [
+       8.2,
+       1,
+       0.003
+      ],
+      [
+       4.4,
+       1,
+       0.003
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 0.918,
+    "thinnest_material_counts": {
+     "below 1.2": 4,
+     "below 2": 4,
+     "none below 2.0": 41
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 2.38,
+      "p50": 3.6,
+      "p90": 5.0
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.024,
+      "0.8-1.2 mm": 0.063,
+      "1.2-1.6 mm": 0.024,
+      "1.6-2 mm": 0.086,
+      "2-2.4 mm": 0.051,
+      "2.4-3 mm": 0.127,
+      "3-4 mm": 0.153,
+      "4-6 mm": 0.473
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 48,
+     "share_of_surface": {
+      "p10": 0.39,
+      "p50": 0.77,
+      "p90": 0.93
+     }
+    }
+   },
+   "Voron-0/Display": {
+    "longest_side_mm": {
+     "p10": 14.08,
+     "p50": 42.1,
+     "p90": 67.48
+    },
+    "mass_g_as_pla": {
+     "p10": 1.5,
+     "p50": 4.27,
+     "p90": 7.89
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 1.79,
+     "p50": 2.29,
+     "p90": 2.58
+    },
+    "overhang_pct_as_published": {
+     "p10": 3.06,
+     "p50": 3.8,
+     "p90": 7.06
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 3.06,
+     "p50": 3.8,
+     "p90": 6.02
+    },
+    "parts_measured": 5,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 4,
+     "of": 5,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 0,
+    "round_holes": {
+     "count": 22,
+     "top_diameters_mm": [
+      [
+       6.3,
+       8,
+       0.364
+      ],
+      [
+       1.8,
+       4,
+       0.182
+      ],
+      [
+       4.3,
+       4,
+       0.182
+      ],
+      [
+       3.5,
+       2,
+       0.091
+      ],
+      [
+       10.1,
+       1,
+       0.045
+      ],
+      [
+       2.4,
+       1,
+       0.045
+      ],
+      [
+       10.9,
+       1,
+       0.045
+      ],
+      [
+       11.0,
+       1,
+       0.045
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 0.8": 1,
+     "below 1.2": 3,
+     "none below 2.0": 1
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 2.11,
+      "p50": 3.27,
+      "p90": 3.48
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.048,
+      "0.8-1.2 mm": 0.064,
+      "1.2-1.6 mm": 0.032,
+      "1.6-2 mm": 0.244,
+      "2-2.4 mm": 0.061,
+      "2.4-3 mm": 0.094,
+      "3-4 mm": 0.207,
+      "4-6 mm": 0.249
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 5,
+     "share_of_surface": {
+      "p10": 0.59,
+      "p50": 0.67,
+      "p90": 0.79
+     }
+    }
+   },
+   "Voron-0/Electronics": {
+    "longest_side_mm": {
+     "p10": 30.2,
+     "p50": 68.6,
+     "p90": 96.41
+    },
+    "mass_g_as_pla": {
+     "p10": 3.37,
+     "p50": 6.25,
+     "p90": 9.54
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 2.17,
+     "p50": 2.4,
+     "p90": 3.06
+    },
+    "overhang_pct_as_published": {
+     "p10": 0.55,
+     "p50": 2.25,
+     "p90": 3.1
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 0.55,
+     "p50": 1.8,
+     "p90": 3.06
+    },
+    "parts_measured": 12,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 11,
+     "of": 12,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 0,
+    "round_holes": {
+     "count": 141,
+     "top_diameters_mm": [
+      [
+       2.6,
+       24,
+       0.17
+      ],
+      [
+       2.9,
+       20,
+       0.142
+      ],
+      [
+       2.4,
+       20,
+       0.142
+      ],
+      [
+       4.0,
+       20,
+       0.142
+      ],
+      [
+       3.1,
+       19,
+       0.135
+      ],
+      [
+       3.9,
+       16,
+       0.113
+      ],
+      [
+       1.9,
+       6,
+       0.043
+      ],
+      [
+       2.1,
+       4,
+       0.028
+      ],
+      [
+       4.7,
+       4,
+       0.028
+      ],
+      [
+       3.4,
+       3,
+       0.021
+      ],
+      [
+       3.7,
+       2,
+       0.014
+      ],
+      [
+       2.5,
+       1,
+       0.007
+      ],
+      [
+       3.8,
+       1,
+       0.007
+      ],
+      [
+       6.2,
+       1,
+       0.007
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 1.2": 3,
+     "below 2": 2,
+     "none below 2.0": 7
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 3.0,
+      "p50": 4.0,
+      "p90": 4.0
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.01,
+      "0.8-1.2 mm": 0.037,
+      "1.2-1.6 mm": 0.036,
+      "1.6-2 mm": 0.132,
+      "2-2.4 mm": 0.029,
+      "2.4-3 mm": 0.087,
+      "3-4 mm": 0.389,
+      "4-6 mm": 0.279
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 12,
+     "share_of_surface": {
+      "p10": 0.57,
+      "p50": 0.78,
+      "p90": 0.87
+     }
+    }
+   },
+   "Voron-0/Panel_Mounting": {
+    "longest_side_mm": {
+     "p10": 28.01,
+     "p50": 34.33,
+     "p90": 63.01
+    },
+    "mass_g_as_pla": {
+     "p10": 1.99,
+     "p50": 2.97,
+     "p90": 5.08
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 1.93,
+     "p50": 2.29,
+     "p90": 2.4
+    },
+    "overhang_pct_as_published": {
+     "p10": 4.22,
+     "p50": 8.0,
+     "p90": 9.0
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 0.1,
+     "p50": 1.5,
+     "p90": 3.8
+    },
+    "parts_measured": 17,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 3,
+     "of": 17,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 0,
+    "round_holes": {
+     "count": 49,
+     "top_diameters_mm": [
+      [
+       3.4,
+       24,
+       0.49
+      ],
+      [
+       3.8,
+       15,
+       0.306
+      ],
+      [
+       3.7,
+       4,
+       0.082
+      ],
+      [
+       6.1,
+       4,
+       0.082
+      ],
+      [
+       3.0,
+       2,
+       0.041
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 0.8": 1,
+     "below 1.2": 6,
+     "below 2": 9,
+     "none below 2.0": 1
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 1.22,
+      "p50": 2.52,
+      "p90": 4.27
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.043,
+      "0.8-1.2 mm": 0.144,
+      "1.2-1.6 mm": 0.242,
+      "1.6-2 mm": 0.023,
+      "2-2.4 mm": 0.012,
+      "2.4-3 mm": 0.049,
+      "3-4 mm": 0.058,
+      "4-6 mm": 0.428
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 17,
+     "share_of_surface": {
+      "p10": 0.76,
+      "p50": 0.85,
+      "p90": 0.88
+     }
+    }
+   },
+   "Voron-0/STLs": {
+    "longest_side_mm": {
+     "p10": 16.6,
+     "p50": 38.0,
+     "p90": 63.23
+    },
+    "mass_g_as_pla": {
+     "p10": 0.82,
+     "p50": 10.08,
+     "p90": 25.76
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 2.04,
+     "p50": 3.77,
+     "p90": 5.33
+    },
+    "overhang_pct_as_published": {
+     "p10": 1.04,
+     "p50": 2.9,
+     "p90": 7.7
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 1.04,
+     "p50": 2.6,
+     "p90": 7.7
+    },
+    "parts_measured": 29,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 26,
+     "of": 29,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 0,
+    "round_holes": {
+     "count": 183,
+     "top_diameters_mm": [
+      [
+       3.4,
+       71,
+       0.388
+      ],
+      [
+       2.4,
+       19,
+       0.104
+      ],
+      [
+       4.4,
+       14,
+       0.077
+      ],
+      [
+       4.7,
+       10,
+       0.055
+      ],
+      [
+       2.6,
+       8,
+       0.044
+      ],
+      [
+       3.2,
+       8,
+       0.044
+      ],
+      [
+       4.2,
+       6,
+       0.033
+      ],
+      [
+       3.6,
+       6,
+       0.033
+      ],
+      [
+       6.0,
+       4,
+       0.022
+      ],
+      [
+       6.3,
+       3,
+       0.016
+      ],
+      [
+       4.0,
+       3,
+       0.016
+      ],
+      [
+       3.3,
+       2,
+       0.011
+      ],
+      [
+       24.9,
+       2,
+       0.011
+      ],
+      [
+       1.6,
+       2,
+       0.011
+      ],
+      [
+       4.1,
+       2,
+       0.011
+      ],
+      [
+       9.3,
+       2,
+       0.011
+      ],
+      [
+       3.5,
+       2,
+       0.011
+      ],
+      [
+       23.1,
+       2,
+       0.011
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 2": 2,
+     "none below 2.0": 27
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 2.49,
+      "p50": 3.99,
+      "p90": 5.43
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.03,
+      "0.8-1.2 mm": 0.02,
+      "1.2-1.6 mm": 0.035,
+      "1.6-2 mm": 0.081,
+      "2-2.4 mm": 0.077,
+      "2.4-3 mm": 0.098,
+      "3-4 mm": 0.203,
+      "4-6 mm": 0.456
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 28,
+     "share_of_surface": {
+      "p10": 0.18,
+      "p50": 0.39,
+      "p90": 0.84
+     }
+    }
+   },
+   "Voron-0/Skirts": {
+    "longest_side_mm": {
+     "p10": 26.8,
+     "p50": 47.7,
+     "p90": 95.47
+    },
+    "mass_g_as_pla": {
+     "p10": 1.33,
+     "p50": 12.78,
+     "p90": 28.57
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 1.97,
+     "p50": 2.01,
+     "p90": 6.01
+    },
+    "overhang_pct_as_published": {
+     "p10": 2.05,
+     "p50": 3.65,
+     "p90": 4.67
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 2.05,
+     "p50": 3.25,
+     "p90": 4.25
+    },
+    "parts_measured": 14,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 12,
+     "of": 14,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 1,
+    "round_holes": {
+     "count": 44,
+     "top_diameters_mm": [
+      [
+       3.4,
+       8,
+       0.182
+      ],
+      [
+       1.6,
+       8,
+       0.182
+      ],
+      [
+       2.9,
+       4,
+       0.091
+      ],
+      [
+       2.4,
+       4,
+       0.091
+      ],
+      [
+       4.0,
+       4,
+       0.091
+      ],
+      [
+       4.7,
+       4,
+       0.091
+      ],
+      [
+       6.2,
+       4,
+       0.091
+      ],
+      [
+       6.3,
+       2,
+       0.045
+      ],
+      [
+       4.8,
+       2,
+       0.045
+      ],
+      [
+       5.3,
+       1,
+       0.023
+      ],
+      [
+       4.4,
+       1,
+       0.023
+      ],
+      [
+       3.5,
+       1,
+       0.023
+      ],
+      [
+       8.8,
+       1,
+       0.023
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 1.2": 1,
+     "below 2": 2,
+     "none below 2.0": 11
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 2.8,
+      "p50": 3.17,
+      "p90": 4.43
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.047,
+      "0.8-1.2 mm": 0.029,
+      "1.2-1.6 mm": 0.026,
+      "1.6-2 mm": 0.061,
+      "2-2.4 mm": 0.125,
+      "2.4-3 mm": 0.166,
+      "3-4 mm": 0.188,
+      "4-6 mm": 0.358
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 14,
+     "share_of_surface": {
+      "p10": 0.22,
+      "p50": 0.84,
+      "p90": 0.87
+     }
+    }
+   },
+   "Voron-0/Toolheads": {
+    "longest_side_mm": {
+     "p10": 24.47,
+     "p50": 32.81,
+     "p90": 65.45
+    },
+    "mass_g_as_pla": {
+     "p10": 1.59,
+     "p50": 8.42,
+     "p90": 19.63
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 2.43,
+     "p50": 3.17,
+     "p90": 4.2
+    },
+    "overhang_pct_as_published": {
+     "p10": 1.62,
+     "p50": 3.8,
+     "p90": 5.96
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 1.62,
+     "p50": 3.8,
+     "p90": 5.3
+    },
+    "parts_measured": 35,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 29,
+     "of": 35,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 0,
+    "round_holes": {
+     "count": 226,
+     "top_diameters_mm": [
+      [
+       3.4,
+       78,
+       0.345
+      ],
+      [
+       5.0,
+       32,
+       0.142
+      ],
+      [
+       2.8,
+       32,
+       0.142
+      ],
+      [
+       6.0,
+       24,
+       0.106
+      ],
+      [
+       4.2,
+       20,
+       0.088
+      ],
+      [
+       1.8,
+       9,
+       0.04
+      ],
+      [
+       4.7,
+       8,
+       0.035
+      ],
+      [
+       4.6,
+       5,
+       0.022
+      ],
+      [
+       5.7,
+       2,
+       0.009
+      ],
+      [
+       4.5,
+       2,
+       0.009
+      ],
+      [
+       29.6,
+       1,
+       0.004
+      ],
+      [
+       29.5,
+       1,
+       0.004
+      ],
+      [
+       10.3,
+       1,
+       0.004
+      ],
+      [
+       3.2,
+       1,
+       0.004
+      ],
+      [
+       3.7,
+       1,
+       0.004
+      ],
+      [
+       2.0,
+       1,
+       0.004
+      ],
+      [
+       18.0,
+       1,
+       0.004
+      ],
+      [
+       8.1,
+       1,
+       0.004
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 0.8": 4,
+     "below 1.2": 8,
+     "below 2": 12,
+     "none below 2.0": 11
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 2.07,
+      "p50": 2.71,
+      "p90": 3.46
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.058,
+      "0.8-1.2 mm": 0.059,
+      "1.2-1.6 mm": 0.096,
+      "1.6-2 mm": 0.119,
+      "2-2.4 mm": 0.108,
+      "2.4-3 mm": 0.165,
+      "3-4 mm": 0.168,
+      "4-6 mm": 0.225
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 33,
+     "share_of_surface": {
+      "p10": 0.41,
+      "p50": 0.52,
+      "p90": 0.7
+     }
+    }
+   },
+   "Voron-0/Tools": {
+    "longest_side_mm": {
+     "p10": 22.13,
+     "p50": 30.0,
+     "p90": 42.96
+    },
+    "mass_g_as_pla": {
+     "p10": 2.09,
+     "p50": 5.84,
+     "p90": 6.73
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 2.4,
+     "p50": 2.6,
+     "p90": 3.68
+    },
+    "overhang_pct_as_published": {
+     "p10": 0.0,
+     "p50": 0.4,
+     "p90": 1.92
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 0.0,
+     "p50": 0.4,
+     "p90": 1.92
+    },
+    "parts_measured": 5,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 5,
+     "of": 5,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 0,
+    "round_holes": {
+     "count": 8,
+     "top_diameters_mm": [
+      [
+       3.4,
+       2,
+       0.25
+      ],
+      [
+       4.2,
+       1,
+       0.125
+      ],
+      [
+       3.8,
+       1,
+       0.125
+      ],
+      [
+       11.0,
+       1,
+       0.125
+      ],
+      [
+       5.9,
+       1,
+       0.125
+      ],
+      [
+       5.4,
+       1,
+       0.125
+      ],
+      [
+       5.3,
+       1,
+       0.125
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 1.2": 1,
+     "below 2": 1,
+     "none below 2.0": 3
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 2.72,
+      "p50": 2.8,
+      "p90": 4.17
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.002,
+      "0.8-1.2 mm": 0.023,
+      "1.2-1.6 mm": 0.026,
+      "1.6-2 mm": 0.1,
+      "2-2.4 mm": 0.03,
+      "2.4-3 mm": 0.415,
+      "3-4 mm": 0.187,
+      "4-6 mm": 0.216
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 5,
+     "share_of_surface": {
+      "p10": 0.37,
+      "p50": 0.72,
+      "p90": 0.84
+     }
+    }
+   },
+   "Voron-0/Tophat": {
+    "longest_side_mm": {
+     "p10": 29.95,
+     "p50": 34.92,
+     "p90": 77.6
+    },
+    "mass_g_as_pla": {
+     "p10": 1.68,
+     "p50": 4.0,
+     "p90": 9.6
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 1.94,
+     "p50": 2.49,
+     "p90": 4.07
+    },
+    "overhang_pct_as_published": {
+     "p10": 3.98,
+     "p50": 6.8,
+     "p90": 8.4
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 0.5,
+     "p50": 2.0,
+     "p90": 3.5
+    },
+    "parts_measured": 9,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 1,
+     "of": 9,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 0,
+    "round_holes": {
+     "count": 39,
+     "top_diameters_mm": [
+      [
+       3.4,
+       19,
+       0.487
+      ],
+      [
+       3.6,
+       6,
+       0.154
+      ],
+      [
+       6.2,
+       6,
+       0.154
+      ],
+      [
+       6.0,
+       2,
+       0.051
+      ],
+      [
+       6.3,
+       2,
+       0.051
+      ],
+      [
+       2.9,
+       2,
+       0.051
+      ],
+      [
+       3.8,
+       2,
+       0.051
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 2": 5,
+     "none below 2.0": 4
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 1.4,
+      "p50": 4.4,
+      "p90": 5.0
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.012,
+      "0.8-1.2 mm": 0.01,
+      "1.2-1.6 mm": 0.246,
+      "1.6-2 mm": 0.018,
+      "2-2.4 mm": 0.012,
+      "2.4-3 mm": 0.016,
+      "3-4 mm": 0.096,
+      "4-6 mm": 0.591
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 9,
+     "share_of_surface": {
+      "p10": 0.31,
+      "p50": 0.83,
+      "p90": 0.86
+     }
+    }
+   },
+   "sesame-robot/printing": {
+    "longest_side_mm": {
+     "p10": 45.48,
+     "p50": 58.42,
+     "p90": 79.23
+    },
+    "mass_g_as_pla": {
+     "p10": 4.08,
+     "p50": 6.45,
+     "p90": 20.16
+    },
+    "mean_wall_mm_2V_over_A": {
+     "p10": 1.86,
+     "p50": 2.83,
+     "p90": 3.33
+    },
+    "overhang_pct_as_published": {
+     "p10": 7.88,
+     "p50": 11.8,
+     "p90": 20.22
+    },
+    "overhang_pct_best_orientation": {
+     "p10": 1.82,
+     "p50": 3.9,
+     "p90": 6.32
+    },
+    "parts_measured": 15,
+    "parts_skipped_or_failed": 0,
+    "published_orientation_matches_printcheck_pick": {
+     "matches": 0,
+     "of": 15,
+     "rule": "published overhang area <= 1.05 x the best of the six orientations + 5 mm2"
+    },
+    "published_with_flat_roof_over_10mm": 7,
+    "round_holes": {
+     "count": 97,
+     "top_diameters_mm": [
+      [
+       1.7,
+       34,
+       0.351
+      ],
+      [
+       5.2,
+       11,
+       0.113
+      ],
+      [
+       2.4,
+       8,
+       0.082
+      ],
+      [
+       2.5,
+       8,
+       0.082
+      ],
+      [
+       4.8,
+       6,
+       0.062
+      ],
+      [
+       4.5,
+       4,
+       0.041
+      ],
+      [
+       3.3,
+       4,
+       0.041
+      ],
+      [
+       5.1,
+       4,
+       0.041
+      ],
+      [
+       2.1,
+       4,
+       0.041
+      ],
+      [
+       7.4,
+       2,
+       0.021
+      ],
+      [
+       6.1,
+       2,
+       0.021
+      ],
+      [
+       5.8,
+       2,
+       0.021
+      ],
+      [
+       5.4,
+       2,
+       0.021
+      ],
+      [
+       4.1,
+       2,
+       0.021
+      ],
+      [
+       2.3,
+       2,
+       0.021
+      ],
+      [
+       1.6,
+       2,
+       0.021
+      ]
+     ]
+    },
+    "share_fitting_220x220x250_bed": 1.0,
+    "thinnest_material_counts": {
+     "below 0.8": 1,
+     "below 1.2": 4,
+     "none below 2.0": 10
+    },
+    "wall_like_surface": {
+     "median_thickness_mm": {
+      "p10": 2.17,
+      "p50": 3.26,
+      "p90": 4.07
+     },
+     "mix_of_wall_like_surface": {
+      "0-0.8 mm": 0.025,
+      "0.8-1.2 mm": 0.041,
+      "1.2-1.6 mm": 0.061,
+      "1.6-2 mm": 0.05,
+      "2-2.4 mm": 0.116,
+      "2.4-3 mm": 0.183,
+      "3-4 mm": 0.222,
+      "4-6 mm": 0.301
+     },
+     "note": "surface points whose local thickness is 6 mm or less (watertight meshes only)",
+     "parts_with_wall_like_surface": 14,
+     "share_of_surface": {
+      "p10": 0.47,
+      "p50": 0.64,
+      "p90": 0.89
+     }
+    }
+   }
+  }
+ }
+}

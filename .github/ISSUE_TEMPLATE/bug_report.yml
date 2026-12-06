@@ -1,0 +1,29 @@
+name: Bug report
+description: Something gave a wrong result, crashed, or did not match the documentation
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what you got. A minimal failing case is the most useful thing you can give.
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and files
+      description: The exact command line, and the design.py, netlist.json or other input if you can share it.
+      render: shell
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `python3 scripts/forge.py doctor`
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Error output
+      render: text

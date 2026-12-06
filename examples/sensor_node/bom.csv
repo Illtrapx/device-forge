@@ -1,0 +1,12 @@
+Reference,Qty,Value,Footprint,Manufacturer,MPN,Datasheet,Verified,Alternate,Notes
+U1,1,ATtiny1614,SOIC-14,Microchip,ATTINY1614-SSNR,,NO - check datasheet,,
+U2,1,LM75BD,SOIC-8,NXP,"LM75BD,118",,NO - check datasheet,,
+U3,1,MCP1700-3302E,SOT-23,Microchip,MCP1700T-3302E/TT,,NO - check datasheet,,
+LED1,1,green,LED_0603,,,,yes,,
+R1 R2,2,4.7k,R_0603,,,,yes,,
+R3,1,1k,R_0603,,,,yes,,
+C1,1,1uF,C_0603,,,,yes,,
+C2,1,2.2uF,C_0603,,,,yes,,
+C3 C4,2,100nF,C_0603,,,,yes,,
+J1,1,battery lead header,PinHeader_1x02_P2.54mm,,,,yes,,
+J2,1,UPDI header,PinHeader_1x03_P2.54mm,,,,yes,,

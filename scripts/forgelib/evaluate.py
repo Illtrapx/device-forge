@@ -1,0 +1,152 @@
+"""One evaluation = build CAD -> mesh -> run every simulation case -> flat metrics dict.
+
+design.py contract (see assets/design_template.py):
+    PARAMS    = {...}        baseline parameter values (mm)
+    MATERIAL  = "Al6061-T6"  used for mass; each case may name its own material
+    build(p)     -> cadquery Workplane / Assembly / Shape: ONE connected solid (the real part)
+    build_sim(p) -> optional simplified or symmetric solid that is meshed instead of build(p)
+    cases(p)     -> {"name": {"type": "static" | "thermal" | "modal", ...}}   (optional)
+
+Metric names are flat strings: cad.mass_g, cad.bbox_x, <case>.max_disp_mm, <case>.probe.<name>, ...
+Keys of the returned dict that start with "_" hold live objects for rendering and are never serialised.
+"""
+import json
+import os
+import time
+import traceback
+
+from . import cad, fem, materials, meshing
+
+CAD_KEYS = ("volume_mm3", "area_mm2", "bbox_x", "bbox_y", "bbox_z", "mass_g")
+
+
+def _flatten(prefix, metrics, out):
+    for k, v in metrics.items():
+        if k == "probes":
+            for pk, pv in v.items():
+                out["%s.probe.%s" % (prefix, pk)] = pv
+        elif v is not None:
+            out["%s.%s" % (prefix, k)] = v
+
+
+def evaluate(design, params=None, out_dir=None, h_scale=1.0, keep_fields=False, export=True,
+             max_tets=12000, only=None):
+    """Return a dict: ok, params, metrics, cases, warnings, files, error, seconds (+ _render when keep_fields)."""
+    t0 = time.time()
+    res = {"ok": False, "params": {}, "metrics": {}, "cases": {}, "warnings": [], "files": {}, "error": None}
+    try:
+        mod = cad.load_design(design)
+        p = {**cad.default_params(mod), **(params or {})}
+        res["params"] = p
+        shape, nsol = cad.to_solid(mod.build(p))
+        cases = mod.cases(p) if hasattr(mod, "cases") else {}
+        if only:
+            cases = {k: v for k, v in cases.items() if k in only}
+        mat_name = getattr(mod, "MATERIAL", None)
+        if not mat_name and cases:
+            mat_name = next(iter(cases.values())).get("material")
+        base_mat = materials.resolve(mat_name) if mat_name else None
+        info = cad.shape_info(shape, base_mat["density_kgm3"] if base_mat else None)
+        if not info["valid"]:
+            raise ValueError("CAD solid is invalid (self-intersecting or open). Simplify or reorder the last operation.")
+        if nsol > 1:
+            raise ValueError("CAD has %d disconnected solids; make them overlap/touch, or analyse them separately" % nsol)
+        for k in CAD_KEYS:
+            if k in info:
+                res["metrics"]["cad." + k] = info[k]
+        sim_shape, sim_info = shape, info
+        if hasattr(mod, "build_sim"):
+            sim_shape, n2 = cad.to_solid(mod.build_sim(p))
+            if n2 > 1:
+                raise ValueError("build_sim() produced %d disconnected solids" % n2)
+            sim_info = cad.shape_info(sim_shape)
+            res["warnings"].append("simulation uses build_sim() geometry; metrics named <case>.mass_g refer to that model, cad.mass_g to the full part")
+        if out_dir:
+            os.makedirs(out_dir, exist_ok=True)
+            if export:
+                res["files"].update(cad.export(shape, out_dir, "part"))
+        diag = (sim_info["bbox_x"] ** 2 + sim_info["bbox_y"] ** 2 + sim_info["bbox_z"] ** 2) ** 0.5
+        models, render = {}, {}
+        for name, case in cases.items():
+            cmat = materials.resolve(case.get("material", mat_name))
+            mesh_cfg = case.get("mesh") or {}
+            explicit = bool(mesh_cfg.get("h"))
+            if explicit:
+                h, status = float(mesh_cfg["h"]), "ok"
+            else:
+                h, status, _ = meshing.auto_h(sim_info["volume_mm3"], sim_info["area_mm2"], diag, max_tets)
+            if status == "budget_limited":
+                res["warnings"].append("%s: element size raised to %.2f mm to stay within ~%d elements; thin walls may be under-resolved" % (name, h, max_tets))
+            elif status == "thin_wall_too_big":
+                res["warnings"].append("%s: walls are too thin for the element budget even at one element across; results are unreliable. Use build_sim (symmetry/sub-model) or a thicker wall" % name)
+            h *= float(h_scale)
+            budget = None if explicit else min(int(max_tets / max(h_scale, 0.3) ** 3), 60000)
+            key = (round(h, 3), mesh_cfg.get("backend", "auto"))
+            if key not in models:
+                nodes, tets, minfo = meshing.mesh_shape(sim_shape, h, mesh_cfg.get("backend", "auto"), max_tets=budget)
+                models[key] = (fem.Model(nodes, tets, minfo["geom_tol"], minfo), minfo)
+            model, minfo = models[key]
+            if minfo.get("retries"):
+                res["warnings"].append("%s: mesh coarsened %dx to fit the element budget (h=%.2f mm)" % (name, minfo["retries"], minfo["h_mm"]))
+            if minfo.get("switched_from_tetgen"):
+                res["warnings"].append("%s: %s" % (name, minfo["switched_from_tetgen"]))
+            if minfo.get("min_quality", 1.0) < 0.01:
+                res["warnings"].append("%s: very poor tetrahedra (min quality %.4f); results next to them are unreliable" % (name, minfo["min_quality"]))
+            r = fem.run_case(model, case, cmat, keep_fields=keep_fields)
+            _flatten(name, r["metrics"], res["metrics"])
+            for w in r.get("warnings", []):
+                res["warnings"].append("%s: %s" % (name, w))
+            summary = {k: v for k, v in r.items() if k not in ("fields", "metrics")}
+            summary["mesh"] = {k: minfo[k] for k in ("backend", "h_mm", "n_tets", "min_quality", "p01_quality") if k in minfo}
+            res["cases"][name] = {**summary, "metrics": r["metrics"]}
+            if keep_fields:
+                render[name] = {"model": model, "res": r}
+        if keep_fields:
+            res["_render"] = render
+            res["_shape"] = shape
+        res["ok"] = True
+    except Exception as exc:  # noqa: BLE001 - reported to the caller, never swallowed silently
+        res["error"] = "%s: %s" % (type(exc).__name__, exc)
+        res["traceback"] = traceback.format_exc(limit=6)
+    res["seconds"] = time.time() - t0
+    if out_dir:
+        write_result(res, out_dir)
+    return res
+
+
+def write_result(res, out_dir):
+    os.makedirs(out_dir, exist_ok=True)
+    slim = {k: v for k, v in res.items() if not k.startswith("_")}
+    with open(os.path.join(out_dir, "result.json"), "w") as f:
+        json.dump(slim, f, indent=2, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
+
+
+def summarize(res):
+    if not res["ok"]:
+        return "EVALUATION FAILED: %s" % res["error"]
+    lines = ["params: " + ", ".join("%s=%g" % (k, v) if isinstance(v, (int, float)) else "%s=%s" % (k, v)
+                                     for k, v in res["params"].items())]
+    m = res["metrics"]
+    lines.append("geometry: mass %.2f g, volume %.0f mm3, bbox %.1f x %.1f x %.1f mm" % (
+        m.get("cad.mass_g", float("nan")), m["cad.volume_mm3"], m["cad.bbox_x"], m["cad.bbox_y"], m["cad.bbox_z"]))
+    for name, c in res["cases"].items():
+        cm, mesh = c["metrics"], c.get("mesh", {})
+        tag = "[%s] %d tets, h=%.2f mm, %.1fs" % (name, mesh.get("n_tets", 0), mesh.get("h_mm", 0), c.get("total_s", 0))
+        if c["type"] == "static":
+            sf = cm.get("sf_p99")
+            lines.append("%s  disp max %.3f mm | vM peak %.1f MPa, p99 %.1f MPa | SF(p99) %s | equilibrium err %.3f%%" % (
+                tag, cm["max_disp_mm"], cm["max_vm_MPa"], cm["vm_p99_MPa"], "%.2f" % sf if sf else "n/a", cm["equilibrium_err_pct"]))
+            for pk, pv in cm.get("probes", {}).items():
+                lines.append("    probe %-22s %.3f" % (pk, pv))
+            for hs in c["hotspots"][:3]:
+                lines.append("    hotspot %.1f MPa at (%.1f, %.1f, %.1f)" % (hs["value"], hs["x"], hs["y"], hs["z"]))
+        elif c["type"] == "thermal":
+            lines.append("%s  T max %.1f C at (%.1f, %.1f, %.1f) | min %.1f C | energy balance err %.3f%%" % (
+                tag, cm["T_max_C"], c["hotspot"]["x"], c["hotspot"]["y"], c["hotspot"]["z"], cm["T_min_C"], cm["energy_balance_err_pct"]))
+            for pk, pv in cm.get("probes", {}).items():
+                lines.append("    probe %-22s %.2f" % (pk, pv))
+        elif c["type"] == "modal":
+            lines.append("%s  frequencies Hz: %s" % (tag, ", ".join("%.1f" % f for f in c["freq_Hz"])))
+    lines += ["WARNING: " + w for w in res["warnings"]]
+    lines.append("elapsed %.1fs" % res["seconds"])
+    return "\n".join(lines)

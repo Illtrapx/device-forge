@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+dist/
+forge_out/
+.pytest_cache/
+.venv/

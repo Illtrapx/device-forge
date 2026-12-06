@@ -1,0 +1,15 @@
+version = 1
+SPDX-PackageName = "device-forge"
+SPDX-PackageDownloadLocation = "https://github.com/oppachan-art/device-forge"
+
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 oppachan-art and contributors"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "assets/footprints/**"
+precedence = "override"
+SPDX-FileCopyrightText = "The KiCad Library Team and the contributors to the KiCad libraries"
+SPDX-License-Identifier = "CC-BY-SA-4.0 AND LicenseRef-KiCad-Libraries"

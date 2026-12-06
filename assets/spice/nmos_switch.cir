@@ -1,0 +1,16 @@
+* Low-side N-MOSFET switching a 12 V / 100 ohm load from a 3.3 V logic pin (generic level-1 model).
+* REPLACE the .model line with the real part's datasheet-derived or manufacturer SPICE model before trusting numbers.
+* Check: on-state drain voltage should be tiny (Rds(on) x Iload) and the gate must be fully enhanced at 3.3 V.
+.model NMOSGEN NMOS (LEVEL=1 VTO=1.6 KP=2.0 LAMBDA=0.01)
+VDD vdd 0 12
+VG  g_in 0 PULSE(0 3.3 1u 10n 10n 100u 200u)
+RG  g_in g 100
+RPD g 0 100k
+RL  vdd d 100
+M1  d g 0 0 NMOSGEN W=1m L=1u
+.control
+tran 0.1u 300u
+meas tran vd_on FIND v(d) AT=80u
+meas tran id_on FIND i(VDD) AT=80u
+.endc
+.end

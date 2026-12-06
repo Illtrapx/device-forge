@@ -1,0 +1,64 @@
+{
+ "ambient_C": 25,
+ "battery": {
+  "net": "VBAT",
+  "capacity_mAh": 1000,
+  "v_min": 3.0,
+  "v_nom": 3.7,
+  "v_max": 4.2,
+  "derate": 0.8
+ },
+ "regulators": [
+  {
+   "name": "U3",
+   "kind": "ldo",
+   "vin_net": "VBAT",
+   "net": "3V3",
+   "vout": 3.3,
+   "iq_uA": 1.6,
+   "imax_mA": 250,
+   "dropout_mV": 250,
+   "theta_ja": 212
+  }
+ ],
+ "loads": [
+  {
+   "name": "MCU (ATtiny1614)",
+   "net": "3V3",
+   "states": {
+    "active": {
+     "mA": 1.5,
+     "duty": 0.003
+    },
+    "sleep": {
+     "uA": 1.0,
+     "duty": 0.997
+    }
+   }
+  },
+  {
+   "name": "Sensor (LM75B)",
+   "net": "3V3",
+   "states": {
+    "convert": {
+     "mA": 0.25,
+     "duty": 0.003
+    },
+    "shutdown": {
+     "uA": 0.2,
+     "duty": 0.997
+    }
+   }
+  },
+  {
+   "name": "Status LED",
+   "net": "3V3",
+   "states": {
+    "blink": {
+     "mA": 1.5,
+     "duty": 0.0005
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+name: Feature request
+description: An idea for a new check, command, material, or workflow step
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What problem does this solve
+      description: Describe the design task you could not finish, or finished badly.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you have in mind
+  - type: textarea
+    id: check
+    attributes:
+      label: How would we know it is right
+      description: A closed-form answer, a datasheet, or a physical test that the result can be compared with.
