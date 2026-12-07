@@ -19,15 +19,12 @@ independent check of the router and of the pour.
   D19 ERROR  track or via on a net that is not in the netlist
   D20 ERROR  footprint pad with a number that the part has no pin for
 """
-import itertools
 import math
 
-import numpy as np
 from shapely import STRtree
-from shapely.geometry import LineString, Point, box
-from shapely.ops import unary_union
+from shapely.geometry import Point, box
 
-from .pcb import compute_pour, pad_poly, track_poly, via_poly
+from .pcb import compute_pour, pad_poly, via_poly
 
 EPS = 1e-6
 
@@ -39,6 +36,21 @@ def _f(code, sev, msg, where=None):
 def _where(poly):
     c = poly.representative_point()
     return (c.x, c.y)
+
+
+def _nearby_pairs(polys, distance):
+    """Yield close pairs in input order, keeping each query small even for dense boards."""
+    tree = STRtree(polys)
+    for i, poly in enumerate(polys):
+        for j in sorted(tree.query(poly, predicate="dwithin", distance=distance)):
+            if i < j:
+                yield i, j
+
+
+def _hole_bounds(hole):
+    x, y = hole["x"], hole["y"]
+    radius = hole["d"] / 2.0
+    return box(x - radius, y - radius, x + radius, y + radius) if radius > 0 else Point(x, y)
 
 
 class _UF:
@@ -97,7 +109,8 @@ def run(b):
         ring = (v["pad"] - v["drill"]) / 2.0
         if ring < r["min_ring"] - EPS:
             out.append(_f("D06", "ERROR", "via annular ring %.3f mm below minimum %.3f" % (ring, r["min_ring"]), (v["x"], v["y"])))
-    for p in b.pads():
+    pads = b.pads()
+    for p in pads:
         if p["drill"] > 0:
             if p["drill"] < r["min_drill"] - EPS:
                 out.append(_f("D05", "ERROR", "%s.%s drill %.3f mm below minimum %.3f" % (p["ref"], p["num"], p["drill"], r["min_drill"]), (p["x"], p["y"])))
@@ -105,22 +118,25 @@ def run(b):
             if ring < r["min_ring"] - EPS:
                 out.append(_f("D06", "ERROR", "%s.%s annular ring %.3f mm below minimum %.3f" % (p["ref"], p["num"], ring, r["min_ring"]), (p["x"], p["y"])))
     holes = b.hole_list()
-    for h1, h2 in itertools.combinations(holes, 2):
+    hole_bounds = [_hole_bounds(h) for h in holes]
+    for i, j in _nearby_pairs(hole_bounds, max(0.0, r["hole_to_hole"])):
+        h1, h2 = holes[i], holes[j]
         gap = math.hypot(h1["x"] - h2["x"], h1["y"] - h2["y"]) - (h1["d"] + h2["d"]) / 2.0
         if gap < r["hole_to_hole"] - EPS:
             out.append(_f("D07", "ERROR", "holes %s and %s are %.3f mm apart edge to edge (minimum %.3f)" % (h1["what"], h2["what"], gap, r["hole_to_hole"]), (h1["x"], h1["y"])))
     inner = outline.buffer(-r["edge_clearance"] + EPS)
     edge_line = outline.exterior
     for h in holes:
-        dist = edge_line.distance(Point(h["x"], h["y"])) - h["d"] / 2.0
-        inside = outline.contains(Point(h["x"], h["y"]))
+        center = Point(h["x"], h["y"])
+        dist = edge_line.distance(center) - h["d"] / 2.0
+        inside = outline.contains(center)
         if (not inside) or dist < r["edge_clearance"] - EPS:
             out.append(_f("D08", "ERROR", "hole %s is %.3f mm from the board edge (minimum %.3f)" % (h["what"], dist if inside else -dist, r["edge_clearance"]), (h["x"], h["y"])))
 
     # ---- copper: short / clearance / edge --------------------------------------------------------
     pour = compute_pour(b)
     pour_net = b.pour_net()
-    per_layer = {}
+    per_layer, copper_trees = {}, {}
     for layer in ("top", "bottom"):
         items = b.copper(layer)
         if pour is not None:
@@ -130,8 +146,8 @@ def run(b):
         for it in items:
             keys.append(it["net"] if it["net"] is not None else ("nc", it.get("ref"), it.get("num"), it.get("idx")))
         polys = [it["poly"] for it in items]
+        tree = copper_trees[layer] = STRtree(polys)
         if polys:
-            tree = STRtree(polys)
             qi, ti = tree.query(polys, predicate="dwithin", distance=clr)
             seen = set()
             for i, j in zip(qi.tolist(), ti.tolist()):
@@ -144,61 +160,53 @@ def run(b):
                 elif d < clr - EPS:
                     out.append(_f("D02", "ERROR", "clearance %.3f mm < %.3f on %s between %s and %s" % (d, clr, layer, _name(items[i]), _name(items[j])), _where(polys[i])))
         for it in items:
-            if not outline.buffer(-r["edge_clearance"] + EPS).contains(it["poly"]):
-                bad = it["poly"].difference(outline.buffer(-r["edge_clearance"] + EPS))
+            if not inner.contains(it["poly"]):
+                bad = it["poly"].difference(inner)
                 if bad.area > 1e-5 or bad.length > 0.02 and bad.area > 1e-7:
                     out.append(_f("D08", "ERROR", "%s on %s is within %.2f mm of the board edge or outside it" % (_name(it), layer, r["edge_clearance"]), _where(bad)))
 
     # ---- connectivity --------------------------------------------------------------------------------
     uf = _UF()
-    node = {}
-    for layer in ("top", "bottom"):
-        for k, it in enumerate(per_layer[layer]):
-            node[(layer, k)] = (layer, k)
-            uf.find((layer, k))
+    pad_nodes, via_nodes = {}, {}
     for layer in ("top", "bottom"):
         items = per_layer[layer]
-        polys = [it["poly"] for it in items]
-        if not polys:
-            continue
-        tree = STRtree(polys)
-        qi, ti = tree.query(polys, predicate="intersects")
+        pads_on_layer = pad_nodes[layer] = {}
+        vias_on_layer = via_nodes[layer] = {}
+        for k, it in enumerate(items):
+            node = (layer, k)
+            uf.find(node)
+            if it["kind"] == "pad":
+                pads_on_layer.setdefault((it["ref"], it["num"]), node)
+            elif it["kind"] == "via":
+                vias_on_layer[it["idx"]] = node
+        tree = copper_trees[layer]
+        qi, ti = tree.query(tree.geometries, predicate="intersects")
         for i, j in zip(qi.tolist(), ti.tolist()):
             if i < j and items[i]["net"] is not None and items[i]["net"] == items[j]["net"]:
                 uf.union((layer, i), (layer, j))
     # vias and through-hole pads join their two layer copies
-    def find_item(layer, kind, **kw):
-        for k, it in enumerate(per_layer[layer]):
-            if it["kind"] == kind and all(it.get(a) == v for a, v in kw.items()):
-                return k
-        return None
-    for i in range(len(b.d["vias"])):
-        a, c = find_item("top", "via", idx=i), find_item("bottom", "via", idx=i)
-        if a is not None and c is not None:
-            uf.union(("top", a), ("bottom", c))
-    for p in b.pads():
+    for i, top_node in via_nodes["top"].items():
+        uf.union(top_node, via_nodes["bottom"][i])
+    for p in pads:
         if p["thru"]:
-            a, c = find_item("top", "pad", ref=p["ref"], num=p["num"]), find_item("bottom", "pad", ref=p["ref"], num=p["num"])
-            if a is not None and c is not None:
-                uf.union(("top", a), ("bottom", c))
+            key = (p["ref"], p["num"])
+            uf.union(pad_nodes["top"][key], pad_nodes["bottom"][key])
     for net, pins in nl["nets"].items():
         roots = {}
         for pin in pins:
             ref, _, num = pin.partition(".")
-            k = find_item("top", "pad", ref=ref, num=num)
-            layer = "top"
-            if k is None:
-                k = find_item("bottom", "pad", ref=ref, num=num)
-                layer = "bottom"
-            if k is None:
+            key = (ref, num)
+            node = pad_nodes["top"].get(key) or pad_nodes["bottom"].get(key)
+            if node is None:
                 continue
-            roots.setdefault(uf.find((layer, k)), []).append(pin)
+            roots.setdefault(uf.find(node), []).append(pin)
         if len(roots) > 1:
             groups = sorted(roots.values(), key=len, reverse=True)
             out.append(_f("D03", "ERROR", "net %s is split into %d unconnected groups: %s" % (net, len(groups), " | ".join(",".join(g) for g in groups))))
 
     # ---- parts: courtyards, outside the board, keep-outs -----------------------------------------------------
     rects = {}
+    keepouts = list(zip(b.hole_keepout_polys(), b.d["holes"]))
     for ref in refs:
         c = b.court(ref)
         if c is None:
@@ -206,35 +214,39 @@ def run(b):
         rects[ref] = box(*c)
         if not outline.contains(rects[ref]):
             out.append(_f("D10", "ERROR", "%s courtyard is outside the board outline" % ref, _where(rects[ref])))
-        for hk, h in zip(b.hole_keepout_polys(), b.d["holes"]):
+        for hk, h in keepouts:
             if rects[ref].intersects(hk):
                 out.append(_f("D10", "ERROR", "%s overlaps the keep-out of the mounting hole at (%.1f, %.1f)" % (ref, h["x"], h["y"]), _where(rects[ref])))
-    for a, c in itertools.combinations(sorted(rects), 2):
-        d = rects[a].distance(rects[c])
-        if rects[a].intersects(rects[c]) and rects[a].intersection(rects[c]).area > 1e-6:
-            out.append(_f("D09", "ERROR", "courtyards of %s and %s overlap" % (a, c), _where(rects[a].intersection(rects[c]))))
+    ordered_refs = sorted(rects)
+    courts = [rects[ref] for ref in ordered_refs]
+    for i, j in _nearby_pairs(courts, 0.3):
+        a, c = ordered_refs[i], ordered_refs[j]
+        first, second = courts[i], courts[j]
+        d = first.distance(second)
+        overlap = first.intersection(second) if d == 0 else None
+        if overlap is not None and overlap.area > 1e-6:
+            out.append(_f("D09", "ERROR", "courtyards of %s and %s overlap" % (a, c), _where(overlap)))
         elif d < 0.3 - EPS:
-            out.append(_f("D09", "WARN", "%s and %s are only %.2f mm apart (rework / pick-and-place need about 0.3 mm)" % (a, c, d), _where(rects[a])))
+            out.append(_f("D09", "WARN", "%s and %s are only %.2f mm apart (rework / pick-and-place need about 0.3 mm)" % (a, c, d), _where(first)))
 
     # ---- via in pad, dangling ends, sharp corners ---------------------------------------------------------------
-    smd = [(p, pad_poly(p)) for p in b.pads() if not p["thru"]]
-    for v in b.d["vias"]:
-        vp = via_poly(v)
-        for p, pp in smd:
-            if vp.intersects(pp):
+    if b.d["vias"]:
+        smd = [p for p in pads if not p["thru"]]
+        smd_tree = STRtree([pad_poly(p) for p in smd])
+        for v in b.d["vias"]:
+            for i in sorted(smd_tree.query(via_poly(v), predicate="intersects")):
+                p = smd[i]
                 out.append(_f("D12", "WARN", "via at (%.2f, %.2f) touches SMD pad %s.%s" % (v["x"], v["y"], p["ref"], p["num"]), (v["x"], v["y"])))
     for i, t in enumerate(b.d["tracks"]):
         ends = [t["pts"][0], t["pts"][-1]]
         items = per_layer[t["layer"]]
+        tree = copper_trees[t["layer"]]
         for e in ends:
             pt = Point(e).buffer(max(1e-4, EPS))
-            hit = False
-            for it in items:
-                if it["kind"] == "track" and it.get("idx") == i:
-                    continue
-                if it["net"] == t["net"] and it["poly"].intersects(pt):
-                    hit = True
-                    break
+            hit = any(
+                it["net"] == t["net"] and (it["kind"] != "track" or it.get("idx") != i)
+                for it in (items[j] for j in tree.query(pt, predicate="intersects"))
+            )
             if not hit:
                 out.append(_f("D13", "WARN", "track end on net %s (%s) connects to nothing" % (t["net"], t["layer"]), e))
         pts = t["pts"]
