@@ -8,7 +8,7 @@ Everyone is welcome to contribute, and you do not need to ask first. Open an iss
 - **A datasheet-verified example.** A small circuit whose pin tables you checked against the manufacturer's datasheet, with the datasheet cited.
 - **A footprint.** Extend the bundled KiCad subset with `scripts/tools/build_kicad_subset.py`, or add a land pattern from a datasheet (format in `references/pcb.md`).
 - **A machine pattern or norms data.** Numbers measured from a public open design: `forge.py learn fetch` and `learn study` (see `references/learning.md`).
-- **A platform test.** The tool is tested on Linux only. Reports from macOS and Windows, and fixes, are valuable.
+- **A platform test.** Linux and Apple silicon have been exercised. Windows setup and browser printing are particularly useful areas to test.
 - **Documentation.** Anything that confused you.
 
 ## Set up

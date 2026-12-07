@@ -1,0 +1,125 @@
+{
+ "name": "Sensor input",
+ "rails": {
+  "GND": {
+   "vmin": 0.0,
+   "vmax": 0.0,
+   "ground": true
+  }
+ },
+ "parts": {
+  "J1": {
+   "value": "Header_1x2",
+   "footprint": "PinHeader_1x02_P2.54mm",
+   "mpn": "",
+   "mfr": "",
+   "datasheet": "",
+   "verified": false,
+   "supply": null,
+   "group": "",
+   "kind": "conn",
+   "external": true,
+   "notes": "",
+   "alt": "",
+   "pins": {
+    "1": {
+     "name": "Signal",
+     "type": "passive"
+    },
+    "2": {
+     "name": "Return",
+     "type": "passive"
+    }
+   }
+  },
+  "R1": {
+   "value": "1 kΩ",
+   "footprint": "R_0603",
+   "mpn": "",
+   "mfr": "",
+   "datasheet": "",
+   "verified": false,
+   "supply": null,
+   "group": "",
+   "kind": "res",
+   "external": false,
+   "notes": "",
+   "alt": "",
+   "pins": {
+    "1": {
+     "name": "1",
+     "type": "passive"
+    },
+    "2": {
+     "name": "2",
+     "type": "passive"
+    }
+   }
+  },
+  "C1": {
+   "value": "1 µF",
+   "footprint": "C_0603",
+   "mpn": "",
+   "mfr": "",
+   "datasheet": "",
+   "verified": false,
+   "supply": null,
+   "group": "",
+   "kind": "cap",
+   "external": false,
+   "notes": "",
+   "alt": "",
+   "pins": {
+    "1": {
+     "name": "1",
+     "type": "passive"
+    },
+    "2": {
+     "name": "2",
+     "type": "passive"
+    }
+   }
+  },
+  "J2": {
+   "value": "Header_1x2",
+   "footprint": "PinHeader_1x02_P2.54mm",
+   "mpn": "",
+   "mfr": "",
+   "datasheet": "",
+   "verified": false,
+   "supply": null,
+   "group": "",
+   "kind": "conn",
+   "external": true,
+   "notes": "",
+   "alt": "",
+   "pins": {
+    "1": {
+     "name": "Filtered",
+     "type": "passive"
+    },
+    "2": {
+     "name": "Return",
+     "type": "passive"
+    }
+   }
+  }
+ },
+ "nets": {
+  "IN": [
+   "J1.1",
+   "R1.1"
+  ],
+  "OUT": [
+   "R1.2",
+   "C1.1",
+   "J2.1"
+  ],
+  "GND": [
+   "J1.2",
+   "C1.2",
+   "J2.2"
+  ]
+ },
+ "nc": []
+}
