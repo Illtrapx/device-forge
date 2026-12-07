@@ -2,6 +2,18 @@
 
 All notable changes are listed here, newest first. The version is in `VERSION`.
 
+## Unreleased
+
+- Ship offline HTML and printable PDF design reports with interactive geometry, net-label schematics, simulation evidence, and research. Reports use a monochrome layout, indexed simulation surfaces, and a lightweight static print view. The compact installer provisions a reusable runtime.
+- Add a runnable sensor-arm and filter example with the CAD source, netlist, hand checks and commands to reproduce both reports.
+- Show static model views when the interactive renderer is unavailable. Expose full subcommand help before toolchain installation and explain missing calculator parameters at the command line.
+
+- Large finite-element meshes assemble volume matrices in bounded chunks, and the solver checks its degree-of-freedom ceiling before allocating the full basis.
+- `eval --tet-limit` and `optimize`'s `budget.tet_limit` reject oversized meshes before FEM assembly. Evaluation results report automatic mesh targets that exceed their budgets, and the optimiser respects its search evaluation budget.
+- PCB design-rule checks use spatial indexes and per-layer lookups on larger boards.
+- `learn study` supports worker spawning on macOS and records the measured checkout's commit. `learn norms --json` provides an untruncated report with corpus coverage and provenance.
+- `doctor` allows more time for CadQuery's first import and reports import timeouts without interrupting its other checks.
+
 ## 0.6.1 - 2026-12-07
 
 First public release of the repository. Versions before this were developed privately.

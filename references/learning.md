@@ -23,12 +23,15 @@ Any public GitHub design with STL files and/or KiCad boards can be measured with
 python3 <skill>/scripts/forge.py learn fetch https://github.com/<owner>/<repo> ./studied/<repo>     # only STL and .kicad_pcb files (needs access to github.com)
 python3 <skill>/scripts/forge.py learn study ./studied/<repo> --name <repo> --licence "<licence from the repo>" --url https://github.com/<owner>/<repo>
 python3 <skill>/scripts/forge.py learn norms                                                      # built-in designs next to the ones you added
+python3 <skill>/scripts/forge.py learn norms --json > norms.json                                  # complete measurements and source metadata
 ```
 
 - Check and note the licence before using a design's numbers in a report. Only measurements are saved, never the other design's files.
 - Files from the repo are read as data. Nothing in them is run.
 - A design counts for little alone. Compare it with the built-in table (`references/open-hardware-norms.md`) and look for what several designs agree on.
 - It needs `trimesh`, `shapely` and `rtree` (`doctor --install` installs them).
+- Use `learn study --jobs 1` to measure in one process. Larger values limit the number of parallel mesh workers.
+- The JSON report includes built-in sources, per-study measurements and coverage counts for measured and skipped parts, measured and failed boards, and board layers. The study's `checkout_head` records the Git revision found from the input directory or `null` when unavailable. Measurements read the working files, which can contain local edits.
 
 ## Where the notes live
 

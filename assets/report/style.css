@@ -1,0 +1,125 @@
+:root {
+  color-scheme: light;
+  --ink: #141414;
+  --muted: #555;
+  --rule: #d9d9d9;
+  --wash: #f5f5f5;
+  --display: "Baskervville", Baskerville, "Iowan Old Style", Georgia, serif;
+  font: 16px/1.55 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: white;
+}
+* {box-sizing: border-box}
+body {margin: 0}
+main, header {width: min(1232px, 91%); margin-inline: auto}
+header {min-height: 68px; display: flex; gap: 2rem; align-items: center; border-bottom: 1px solid var(--ink)}
+.brand {display: inline-flex; gap: .6rem; align-items: center; margin-right: auto; font-weight: 680; letter-spacing: -.04em; white-space: nowrap}
+.brand::before {content: ""; width: 17px; height: 17px; border: 2px solid; box-shadow: inset 4px -4px 0 currentColor}
+nav, .downloads, .tools {display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem}
+a {color: inherit; text-underline-offset: .23em; text-decoration-thickness: 1px}
+nav a {color: var(--muted); text-decoration: none; font-size: .86rem}
+nav a:hover, nav a:focus-visible {color: var(--ink); text-decoration: underline}
+button, select {color: inherit; font: inherit; cursor: pointer}
+button {background: transparent; border: 0}
+:focus-visible {outline: 2px solid currentColor; outline-offset: 3px}
+::selection {color: white; background: #333}
+#print {background: var(--ink); color: white; padding: .48rem .98rem; border-radius: 2px; font-size: .86rem}
+main {padding: clamp(2rem, 5vw, 4.5rem) 0 6rem}
+h1, h2, h3, h4, p, figure, dl, dd {margin: 0}
+h1, h2 {font-family: var(--display); font-weight: 400; text-wrap: balance; line-height: 1.04}
+h1 {font-size: clamp(3rem, 5.8vw, 5.75rem); letter-spacing: -.05em}
+h2 {font-size: clamp(2rem, 3.5vw, 3.05rem); letter-spacing: -.04em; margin-bottom: 1.45rem}
+h3, h4 {line-height: 1.26; font-weight: 620; margin: 1.5em 0 .6em; letter-spacing: -.02em}
+h3 {font-size: 1.18rem}
+p, li, td, th, h1, h2, h3, pre, dd {overflow-wrap: anywhere}
+p, li {max-width: 72ch}
+p {margin-bottom: 1em}
+pre {white-space: pre-wrap; font-size: .85em}
+.hero {display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.45fr); align-items: center; gap: clamp(2rem, 5vw, 5rem)}
+.specs {display: grid; grid-template-columns: auto minmax(0,1fr); gap: .26rem 1.25rem; margin: 1.7rem 0; font-size: .9rem}
+dt, article > p {color: var(--muted)}
+dd, table, #scale {font-variant-numeric: tabular-nums}
+.downloads {gap: 1.1rem; font-size: .86rem}
+.downloads a::after {content: "↓"; display: inline-block; margin-left: .32rem}
+.stage {background: #171717; color: white; border-radius: 3px; min-width: 0; padding: .85rem 1.1rem .72rem; position: relative}
+.stage-head, .stage-foot {display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem .9rem}
+.stage-head {min-height: 2rem}
+#field {background: #171717; color: white; color-scheme: dark; font-size: .88rem; border: none; max-width: 100%; padding: .24rem .16rem}
+#scale {color: #e1e1e1; font-size: .77rem}
+#scale:not(:empty)::before {content: ""; display: inline-block; width: 3.5rem; height: .42rem; background: linear-gradient(90deg,#606060,white); margin-right: .45rem; vertical-align: middle}
+canvas {display: block; width: 100%; height: clamp(230px, 26vw, 370px); touch-action: none; cursor: grab}
+canvas:active {cursor: grabbing}
+.stage-foot {border-top: 1px solid #484848; padding-top: .43rem}
+.tools {gap: .12rem}
+.tools button {min-height: 34px; min-width: 34px; padding: .24rem .46rem; color: #ccc; font-size: .82rem; border-radius: 2px}
+.tools button:hover {background: #363636; color: white}
+.tools button[aria-pressed="true"] {background: #eee; color: black}
+#out {margin-left: .38rem}
+#tip {color: #bbb; font-size: .76rem}
+section.chapter, aside {margin-top: clamp(2.6rem, 6vw, 5rem); border-top: 1px solid var(--rule); padding-top: 1.35rem}
+.views, .symbols {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem}
+.views svg {width: 100%; height: auto; background: var(--wash); fill: var(--ink); font-size: 14px; border-radius: 2px}
+.symbol {min-width: 0; padding: 1.15rem 1.35rem; background: var(--wash)}
+.symbol h3 {display: flex; justify-content: space-between; align-items: center; gap: .6rem; margin: 0 0 .85rem; font-size: 1rem}
+.symbol svg {width: 48px; flex: none; stroke: currentColor; stroke-width: 1.8; fill: none}
+.pin {display: grid; grid-template-columns: minmax(0, 43%) 1fr minmax(0, 40%); align-items: center; font-size: .9rem; margin: .3rem 0; overflow-wrap: anywhere}
+.pin i {border-top: 1px solid #777}
+.pin button, .pin em {font: inherit; padding: .18rem .45rem; border: 1px solid #888; border-radius: 2px; background: white; text-align: center; overflow-wrap: anywhere}
+.pin em {border: 0; color: var(--muted); background: transparent}
+.pin.active button {color: white; background: var(--ink)}
+.pin.active i {border-top: 3px solid var(--ink)}
+aside {padding: 1rem 1.25rem; background: var(--wash); border: none; border-left: 3px solid var(--ink)}
+aside h3 {margin: 0}
+ul, ol {padding-left: 1.35rem}
+aside ul {margin: .5rem 0 0}
+table {border-collapse: collapse; margin: .8rem 0 1.3rem; width: 100%; font-size: .93rem}
+th, td {text-align: left; padding: .47rem .65rem; border-bottom: 1px solid var(--rule); vertical-align: top}
+th {font-weight: 550}
+thead {background: var(--wash)}
+article table {max-width: 57rem}
+article th {width: 53%; padding-left: 0}
+img {display: block; max-width: 100%; height: auto; margin: 1rem auto; filter: grayscale(1)}
+#research {max-width: 78ch}
+#research :is(h1,h2):not(:first-child) {line-height: 1.25; font-family: inherit; font-size: 1.3rem; font-weight: 600; margin: 1.8rem 0 .7rem}
+@media screen {
+  html:not(.viewer-ready) .stage, .viewer-ready .paper {display: none}
+  html:not(.js-enabled) #print {display: none}
+}
+@media screen and (max-width: 760px) {
+  header {gap: .5rem; flex-wrap: wrap; padding: .7rem 0}
+  nav {width: 100%; order: 1; gap: .3rem 1rem; padding-top: .25rem}
+  .hero {grid-template-columns: 1fr; gap: 1.55rem}
+  .specs {margin: 1rem 0}
+  .views, .symbols {grid-template-columns: 1fr}
+  .stage {padding-inline: .78rem}
+  th, td {padding: .36rem}
+}
+@media screen and (max-width: 480px) {
+  main, header {width: 92%}
+  #tip {display: none}
+  canvas {height: 210px}
+}
+@page {size: A4; margin: 16mm 17mm 19mm; @bottom-right {content: counter(page) "  /  " counter(pages); color: #555; font: 9pt sans-serif}}
+@media print {
+  :root {font-size: 10pt; line-height: 1.42; print-color-adjust: exact; -webkit-print-color-adjust: exact}
+  body, main, header {width: 100%; padding: 0}
+  header {min-height: auto; padding-bottom: 2.5mm; margin-bottom: 6mm}
+  .hero {display: block}
+  .specs {margin: 2mm 0}
+  .screen, nav {display: none !important}
+  h1 {font-size: 29pt}
+  h2 {font-size: 19pt; margin-bottom: 3mm}
+  h2, h3, h4, thead, article > p {break-after: avoid}
+  section.chapter, aside {margin-top: 5mm; padding-top: 3mm}
+  #research, p, li {max-width: none; orphans: 3; widows: 3}
+  .views, tr, img, .symbol, .conditions {break-inside: avoid}
+  .views svg {font-size: 16px}
+  .symbols {display: block; columns: 2; column-gap: 4mm}
+  .symbol {margin-bottom: 4mm; padding: 3.5mm}
+  .pin button {font-size: 9pt}
+  img {max-height: 150mm; filter: none; object-fit: contain}
+  img.source {filter: grayscale(1)}
+  th, td {padding: 1.1mm 2mm}
+  #research a[href^="http"]::after {content: " (" attr(href) ")"; font-size: .85em}
+  #circuit, #research {break-before: page}
+}

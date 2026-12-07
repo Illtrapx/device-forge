@@ -11,6 +11,7 @@ Metric names are flat strings: cad.mass_g, cad.bbox_x, <case>.max_disp_mm, <case
 Keys of the returned dict that start with "_" hold live objects for rendering and are never serialised.
 """
 import json
+import math
 import os
 import time
 import traceback
@@ -30,11 +31,18 @@ def _flatten(prefix, metrics, out):
 
 
 def evaluate(design, params=None, out_dir=None, h_scale=1.0, keep_fields=False, export=True,
-             max_tets=12000, only=None):
+             max_tets=12000, only=None, tet_limit=None):
     """Return a dict: ok, params, metrics, cases, warnings, files, error, seconds (+ _render when keep_fields)."""
     t0 = time.time()
     res = {"ok": False, "params": {}, "metrics": {}, "cases": {}, "warnings": [], "files": {}, "error": None}
     try:
+        meshing.validate_tet_count("max_tets", max_tets)
+        if tet_limit is not None:
+            meshing.validate_tet_count("tet_limit", tet_limit)
+        h_scale = float(h_scale)
+        if not math.isfinite(h_scale) or h_scale <= 0:
+            raise ValueError("h_scale must be finite and positive")
+        auto_budget = max(1, min(int(max_tets / max(h_scale, 0.3) ** 3), max(60000, max_tets)))
         mod = cad.load_design(design)
         p = {**cad.default_params(mod), **(params or {})}
         res["params"] = p
@@ -79,17 +87,25 @@ def evaluate(design, params=None, out_dir=None, h_scale=1.0, keep_fields=False, 
                 res["warnings"].append("%s: element size raised to %.2f mm to stay within ~%d elements; thin walls may be under-resolved" % (name, h, max_tets))
             elif status == "thin_wall_too_big":
                 res["warnings"].append("%s: walls are too thin for the element budget even at one element across; results are unreliable. Use build_sim (symmetry/sub-model) or a thicker wall" % name)
-            h *= float(h_scale)
-            budget = None if explicit else min(int(max_tets / max(h_scale, 0.3) ** 3), 60000)
-            key = (round(h, 3), mesh_cfg.get("backend", "auto"))
+            h *= h_scale
+            budget = None if explicit else auto_budget
+            backend = mesh_cfg.get("backend", "auto")
+            key = (h, backend, budget)
             if key not in models:
-                nodes, tets, minfo = meshing.mesh_shape(sim_shape, h, mesh_cfg.get("backend", "auto"), max_tets=budget)
+                nodes, tets, minfo = meshing.mesh_shape(sim_shape, h, backend, max_tets=budget)
+                if tet_limit is not None and minfo["n_tets"] > tet_limit:
+                    raise meshing.MeshError(
+                        f"{name}: mesh has {minfo['n_tets']} tetrahedra at h={minfo['h_mm']:.3g} mm, "
+                        f"above the solve limit of {tet_limit}. Increase the mesh size or simplify build_sim()."
+                    )
                 models[key] = (fem.Model(nodes, tets, minfo["geom_tol"], minfo), minfo)
             model, minfo = models[key]
             if minfo.get("retries"):
                 res["warnings"].append("%s: mesh coarsened %dx to fit the element budget (h=%.2f mm)" % (name, minfo["retries"], minfo["h_mm"]))
             if minfo.get("switched_from_tetgen"):
                 res["warnings"].append("%s: %s" % (name, minfo["switched_from_tetgen"]))
+            if budget is not None and minfo["n_tets"] > budget:
+                res["warnings"].append(f"{name}: mesh has {minfo['n_tets']} tetrahedra after retries, above the target of {budget}")
             if minfo.get("min_quality", 1.0) < 0.01:
                 res["warnings"].append("%s: very poor tetrahedra (min quality %.4f); results next to them are unreliable" % (name, minfo["min_quality"]))
             r = fem.run_case(model, case, cmat, keep_fields=keep_fields)
@@ -97,7 +113,13 @@ def evaluate(design, params=None, out_dir=None, h_scale=1.0, keep_fields=False, 
             for w in r.get("warnings", []):
                 res["warnings"].append("%s: %s" % (name, w))
             summary = {k: v for k, v in r.items() if k not in ("fields", "metrics")}
+            summary["material"] = {k: cmat.get(k) for k in ("name", "E_GPa", "nu", "density_kgm3", "k_WmK")}
+            summary["conditions"] = {k: case[k] for k in ("fixed", "loads", "convection", "fixed_T", "sources", "flux") if k in case}
             summary["mesh"] = {k: minfo[k] for k in ("backend", "h_mm", "n_tets", "min_quality", "p01_quality") if k in minfo}
+            if budget is not None:
+                summary["mesh"]["target_tets"] = budget
+            if tet_limit is not None:
+                summary["mesh"]["tet_limit"] = int(tet_limit)
             res["cases"][name] = {**summary, "metrics": r["metrics"]}
             if keep_fields:
                 render[name] = {"model": model, "res": r}

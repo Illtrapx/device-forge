@@ -6,6 +6,7 @@ approximates the surface, so the reported geom_tol is larger and region selectio
 TetGen is AGPL-licensed: fine for personal use, read its licence before hosting this as a service.
 """
 import contextlib
+from numbers import Integral
 import os
 import tempfile
 import time
@@ -15,6 +16,11 @@ import numpy as np
 
 class MeshError(RuntimeError):
     pass
+
+
+def validate_tet_count(name, value):
+    if isinstance(value, bool) or not isinstance(value, Integral) or value <= 0:
+        raise ValueError(f"{name} must be a positive integer")
 
 
 def auto_h(volume, area, diag, max_tets=12000):
@@ -139,7 +145,7 @@ def mesh_shape(shape, h, backend="auto", max_tets=None):
     real element count fits, because curved faces and thin walls make the count hard to predict.
     TetGen is the primary mesher. Fillets on thin parts can make it over-refine (the element count stays far above
     the budget at any size) and produce sliver elements; then fTetWild is tried at the requested size and used if it
-    fits the budget with better element quality.
+    fits the budget and either improves element quality or replaces an over-budget mesh with usable elements.
     """
     nodes, tets, info = _mesh_loop(shape, h, backend, max_tets)
     if backend == "auto" and info["backend"] == "tetgen" and (
@@ -148,7 +154,10 @@ def mesh_shape(shape, h, backend="auto", max_tets=None):
             n2, t2, i2 = _mesh_loop(shape, h, "tetwild", max_tets)
         except Exception:  # noqa: BLE001 - fTetWild missing or failed: keep the TetGen mesh, the quality warnings still apply
             return nodes, tets, info
-        if (max_tets is None or i2["n_tets"] <= max_tets) and i2["min_quality"] > info["min_quality"]:
+        fits = max_tets is None or i2["n_tets"] <= max_tets
+        better = i2["min_quality"] > info["min_quality"]
+        fixes_budget = max_tets is not None and info["n_tets"] > max_tets and i2["min_quality"] >= 0.01
+        if fits and (better or fixes_budget):
             i2["switched_from_tetgen"] = ("TetGen gave %d tets with minimum quality %.3f at %.2f mm (fine fillets make it over-refine); "
                                           "fTetWild used instead" % (info["n_tets"], info["min_quality"], info["h_mm"]))
             return n2, t2, i2

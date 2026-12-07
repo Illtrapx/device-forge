@@ -1,37 +1,31 @@
-# device-forge
+# Device Forge
 
-An open-source toolchain, and an agent skill, that turns a rough hardware idea into a design package you can check: a written spec, parametric CAD, structural, thermal and vibration simulation cross-checked against hand calculations, a rule-checked circuit, a routed two-layer PCB with fabrication files, and a test plan.
+Turn a hardware brief into editable CAD, a checked circuit, and an engineering report. Open the HTML to rotate the model, trace nets and inspect simulation results. The PDF collects the drawings, assumptions and hand checks for review.
 
-Every number it reports is labelled **simulated**, **hand-calculated**, **datasheet** or **assumed**, so you know how far to trust it. It says what it did not check.
+[Install](#install) · [Build the example](#generate-a-complete-design-review) · [Command reference](#what-is-in-it) · [Engineering limits](#what-it-cannot-do)
 
-It works two ways:
+![Sensor-arm report showing the dimensions, CAD downloads and isometric model of the two-hole aluminium arm](docs/sensor-arm-review.png)
 
-- **As an agent skill.** [`SKILL.md`](SKILL.md) tells an AI agent how to run the whole workflow: spec, CAD, simulate, improve, electronics, PCB, report. It uses the `SKILL.md` skill format that Claude Code and Claude apps read.
-- **As a plain command-line tool.** Everything the skill does lives in `scripts/forge.py`. You can use it without any agent.
-
-Version 0.6.1. Read [What it cannot do](#what-it-cannot-do) before you trust a result.
-
-## What is in it
-
-| Command | What it does |
-|---|---|
-| `doctor` | Checks the toolchain; `--install` sets it up |
-| `selftest` | 41 checks, about a minute: CAD, meshing and the solver against closed-form answers, SPICE, the PCB tools, print checks |
-| `eval` | Builds a parametric `design.py`, meshes it, runs static, thermal and modal cases, writes STEP, STL, `result.json` and pictures |
-| `optimize` | Surrogate-assisted sizing loop. Every result it reports comes from a real solver run |
-| `printcheck` | FDM print check of an STL, STEP or `design.py`: bed fit, overhang per orientation, thin walls, flat roofs, best orientation |
-| `calc` | Hand calculations that print their formula: `led divider i2c ldo trace battery rc decoupling` |
-| `erc` | Electrical rule check of a netlist written as code |
-| `power` | Power budget, regulator margin, battery life |
-| `spice` | Runs an ngspice batch deck and prints its `.meas` results |
-| `bom` | BOM as CSV, with unverified parts flagged |
-| `kicad-net` | KiCad netlist with real KiCad footprint ids |
-| `pcb` | Places, routes and design-rule-checks a 2-layer board; writes Gerbers, drills, pick-and-place, `.kicad_pcb` and previews |
-| `learn` | Studies public open designs, keeps lessons from your own projects |
-
-Also included: reference notes for the agent (`references/`), starting templates (`assets/`), three worked examples (`examples/`), 150 KiCad footprints as pad data, and measurements of what real printed parts and boards look like, taken from fourteen open-hardware projects (numbers only).
+Use Device Forge as a Codex or Claude skill, or run its Python CLI directly. Reports distinguish simulated, hand-calculated, datasheet and assumed values. Version 0.6.1.
 
 ## Install
+
+### Install the reporting edition in Codex
+
+From a checkout of this revision, use Python 3.11 or newer to build and run the installer.
+
+```sh
+python3 scripts/tools/build_installer.py --out dist/device-forge-install.pyz
+python3 dist/device-forge-install.pyz
+```
+
+The installer places the skill in the Codex skills directory and reuses an isolated runtime in `~/.forge/device-forge-runtime` across installations using the same Python minor version. Chrome, Chromium or Edge provides PDF printing. If a browser is unavailable, setup installs a Playwright Chromium headless shell. ngspice setup supports macOS with Homebrew, Linux, and Windows with conda. Other systems need ngspice on PATH.
+
+With a copy-only skill host, first use of `python3 scripts/setup_runtime.py doctor` performs setup. See [report delivery](references/report-delivery.md) for the offline black-and-white HTML viewer, dimensioned drawings, electrical schematics, solver fields, downloadable CAD, and matching PDF. The viewer uses local fonts and embeds each distinct simulation surface once.
+
+In a new Codex chat, describe what you are building, how it will be used, and any known loads or size limits. For example:
+
+> $device-forge Design a clamp-mounted aluminium sensor arm that carries a 10 N downward load 72 mm from the clamp. Keep the tip displacement below 0.10 mm. Include the CAD, the load assumptions and a bench test plan.
 
 ### As a skill
 
@@ -56,9 +50,26 @@ python3 scripts/forge.py doctor --install     # pip packages, plus ngspice on Li
 python3 scripts/forge.py selftest             # 41 checks, about a minute
 ```
 
-Tested with Python 3.13 on Linux. macOS and Windows have not been tested; the automatic ngspice install is Linux only.
+The original CLI was tested with Python 3.13 on Linux. The shared runtime and report workflow were also tested on Apple silicon with Python 3.14. Windows installation still needs verification. The standalone `forge.py doctor --install` command provisions ngspice on Linux.
 
 ## Quick start
+
+### Generate a complete design review
+
+The [sensor-arm example](examples/sensor_arm/) combines a clamped aluminium arm and a low-pass input filter. From the repository root, run the following commands. The first invocation sets up the shared runtime if needed.
+
+```sh
+python3 scripts/setup_runtime.py eval examples/sensor_arm/design.py --render --out forge_out/sensor-arm
+python3 scripts/setup_runtime.py erc examples/sensor_arm/netlist.json
+python3 scripts/setup_runtime.py spice assets/spice/rc_lowpass.cir --json forge_out/sensor-arm/filter.json
+python3 scripts/setup_runtime.py report forge_out/sensor-arm --title "Sensor arm & input filter" \
+    --notes examples/sensor_arm/notes.md --netlist examples/sensor_arm/netlist.json \
+    --spice forge_out/sensor-arm/filter.json --out forge_out/sensor-arm/review
+```
+
+Open `forge_out/sensor-arm/review/report.html` to rotate the model, inspect the stress field, trace a circuit net, or download the STEP and STL. The adjacent `report.pdf` contains the drawings, solver results, assumptions and hand checks. To use your own design, replace the example inputs and pass each additional research document with `--notes`. For a mechanical-only design, omit the circuit commands and options.
+
+### Run individual tools
 
 `calc`, `erc`, `power` and `bom` need only the Python standard library:
 
@@ -87,6 +98,27 @@ The cantilever example reports a tip deflection of 0.894 mm. The beam formula `4
 
 The sizing run converges on an arm 3.0 mm wide and 6.74 mm thick (5.46 g), with deflection 1.26 mm against a 1.5 mm limit and stress 44.2 MPa against 45 MPa. The hand calculation in the example's docstring gives 6.73 mm and 5.45 g.
 
+## What is in it
+
+| Command | What it does |
+|---|---|
+| `doctor` | Checks the toolchain; `--install` sets it up |
+| `selftest` | 41 checks, about a minute: CAD, meshing and the solver against closed-form answers, SPICE, the PCB tools, print checks |
+| `eval` | Builds a parametric `design.py`, meshes it, runs static, thermal and modal cases, writes STEP, STL, `result.json` and pictures |
+| `report` | Builds a self-contained interactive HTML review and a printable PDF from an evaluated model, research notes, and optional circuit evidence |
+| `optimize` | Surrogate-assisted sizing loop. Every result it reports comes from a real solver run |
+| `printcheck` | FDM print check of an STL, STEP or `design.py`: bed fit, overhang per orientation, thin walls, flat roofs, best orientation |
+| `calc` | Hand calculations that print their formula: `led divider i2c ldo trace battery rc decoupling` |
+| `erc` | Electrical rule check of a netlist written as code |
+| `power` | Power budget, regulator margin, battery life |
+| `spice` | Runs an ngspice batch deck and prints its `.meas` results |
+| `bom` | BOM as CSV, with unverified parts flagged |
+| `kicad-net` | KiCad netlist with real KiCad footprint ids |
+| `pcb` | Places, routes and design-rule-checks a 2-layer board; writes Gerbers, drills, pick-and-place, `.kicad_pcb` and previews |
+| `learn` | Studies public open designs, keeps lessons from your own projects |
+
+Also included: reference notes for the agent (`references/`), starting templates (`assets/`), four worked examples (`examples/`), 150 KiCad footprints as pad data, and measurements of what real printed parts and boards look like, taken from fourteen open-hardware projects (numbers only).
+
 ## How the agent workflow runs
 
 1. **Spec.** A vague prompt becomes a spec with numbers, a source for each, and a scored choice between concepts.
@@ -108,7 +140,7 @@ The details, including the rules that keep the agent honest, are in [`SKILL.md`]
 ## What it touches on your machine
 
 - It writes lessons and studied designs to `~/.device-forge` (set `DEVICE_FORGE_MEMORY` to move it) and tools to `~/.forge`.
-- It uses the network in two places only: `doctor --install` (pip packages, and on Linux a micromamba download from conda-forge to install ngspice) and `learn fetch` (a shallow git clone of a public `https://github.com/` address you give it).
+- The installer and runtime setup download dependencies and, when needed, ngspice and a headless browser. `learn fetch` clones the public GitHub repository you supply. Generated HTML reports open offline.
 - Some packages it installs have their own licences, some copyleft or restrictive. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Repository layout
@@ -120,7 +152,7 @@ scripts/forgelib/     the toolchain: CAD, mesher, solver, ERC, PCB, SPICE, print
 scripts/tools/        maintainer tools: package the skill, rebuild the data files
 references/           notes the agent reads when it needs them
 assets/               templates, SPICE decks, KiCad footprint data, norms data
-examples/             bracket, cantilever sizing, sensor node with a PCB
+examples/             bracket, cantilever sizing, sensor node PCB, sensor arm design review
 tests/                fast checks; run python3 tests/test_smoke.py
 LICENSES/             licence texts (REUSE layout)
 ```

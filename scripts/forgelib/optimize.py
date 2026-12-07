@@ -151,6 +151,7 @@ def _elasticities(U_x, Y, keys, names):
 def optimize(design, cfg, out_dir, log=print):
     from scipy.optimize import differential_evolution
     from scipy.stats import qmc
+    from .meshing import validate_tet_count
 
     os.makedirs(out_dir, exist_ok=True)
     sp = Space(cfg["variables"])
@@ -160,22 +161,30 @@ def optimize(design, cfg, out_dir, log=print):
     cons = cfg.get("constraints", [])
     bud = cfg.get("budget", {})
     max_evals = int(bud.get("max_evals", 40))
-    n0 = int(bud.get("init_samples", max(8, 3 * d + 2)))
+    if max_evals < 1:
+        raise ValueError("budget.max_evals must be positive")
+    n0 = min(max_evals, max(1, int(bud.get("init_samples", max(8, 3 * d + 2)))))
     patience = int(bud.get("patience", 4))
     jobs = max(1, int(bud.get("jobs", 2)))
     timeout = float(bud.get("timeout_s", 300))
+    max_tets = bud.get("max_tets", 12000)
+    tet_limit = bud.get("tet_limit")
+    validate_tet_count("budget.max_tets", max_tets)
+    if tet_limit is not None:
+        validate_tet_count("budget.tet_limit", tet_limit)
+    mesh_options = {"max_tets": int(max_tets), "tet_limit": int(tet_limit) if tet_limit is not None else None}
     h_search = float(cfg.get("h_scale_search", 1.5))
     h_final = float(cfg.get("h_scale_final", 1.0))
     seed = int(cfg.get("seed", 1))
     rng = np.random.default_rng(seed)
     keys = [obj["metric"]] + [c["metric"] for c in cons]
 
-    workers = [Worker() for _ in range(jobs)]
+    workers = [Worker() for _ in range(min(jobs, max_evals, max(n0, 2)))]
     X, U, Y, rows, failed = [], [], [], [], []
 
     def run_batch(us, tag, h_scale):
         jobs_ = []
-        for u in us:
+        for u in us[:max_evals - len(rows)]:
             x = sp.decode(u)
             jobs_.append((sp.encode(x), x))
         results = [None] * len(jobs_)
@@ -189,7 +198,8 @@ def optimize(design, cfg, out_dir, log=print):
                     nxt[0] += 1
                 if i >= len(jobs_):
                     return
-                results[i] = w.run({"design": design, "params": sp.params(jobs_[i][1]), "h_scale": h_scale}, timeout)
+                results[i] = w.run({"design": design, "params": sp.params(jobs_[i][1]),
+                                    "h_scale": h_scale, **mesh_options}, timeout)
         ths = [threading.Thread(target=loop, args=(w,)) for w in workers[:max(1, min(jobs, len(jobs_)))]]
         [t.start() for t in ths]
         [t.join() for t in ths]
@@ -224,7 +234,7 @@ def optimize(design, cfg, out_dir, log=print):
     try:
         log("Initial sample: baseline + %d space-filling points (coarse mesh x%.2f)" % (n0 - 1, h_search))
         u0 = sp.encode(np.array([float(v.get("init", (v["lo"] + v["hi"]) / 2)) for v in cfg["variables"]]))
-        lhs = qmc.LatinHypercube(d=d, seed=seed).random(max(n0 - 1, 1))
+        lhs = qmc.LatinHypercube(d=d, seed=seed).random(n0 - 1)
         run_batch([u0] + list(lhs), "init", h_search)
         stall, it = 0, 0
         best_obj = None
@@ -295,7 +305,8 @@ def optimize(design, cfg, out_dir, log=print):
         xb = X[bi]
         log("Verifying best design at full mesh fidelity (x%.2f)..." % h_final)
         vdir = os.path.join(out_dir, "best")
-        fine = workers[0].run({"design": design, "params": sp.params(xb), "h_scale": h_final, "out": vdir, "render": True}, timeout * 3)
+        fine = workers[0].run({"design": design, "params": sp.params(xb), "h_scale": h_final,
+                               "out": vdir, "render": True, **mesh_options}, timeout * 3)
         fm = fine.get("metrics", {}) if fine.get("ok") else {}
         fviol, fdetail = _violation(fm, cons) if fm else (None, [])
         best = {"params": sp.params(xb), "feasible_search_fidelity": bool(feas),

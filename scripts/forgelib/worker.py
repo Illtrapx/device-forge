@@ -20,7 +20,8 @@ def main():
         job = json.loads(line)
         try:
             res = evaluate(job["design"], job.get("params"), out_dir=job.get("out"), h_scale=job.get("h_scale", 1.0),
-                           keep_fields=bool(job.get("render")), export=bool(job.get("out")))
+                           keep_fields=bool(job.get("render")), export=bool(job.get("out")),
+                           max_tets=job.get("max_tets", 12000), tet_limit=job.get("tet_limit"))
             if job.get("render") and res.get("ok") and job.get("out"):
                 try:
                     from .render import render_result

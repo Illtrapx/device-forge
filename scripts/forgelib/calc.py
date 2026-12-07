@@ -1,5 +1,5 @@
 """Hand-calculation helpers for electronics. Every function returns a dict with the numbers AND the
-formula text, so the report can show its working.  CLI:  forge.py calc <what> --key value ...
+formula text, so the report can show its working.  CLI:  forge.py calc <what> key=value ...
 Values accept SI suffixes: 4.7k, 100n, 10m, 2u, 1M.
 """
 import math
@@ -158,15 +158,18 @@ TOOLS = {
 
 def main(argv):
     import argparse
+    from inspect import signature
     ap = argparse.ArgumentParser(prog="forge calc", description="electronics hand calculations (with formulas)")
     ap.add_argument("what", choices=sorted(TOOLS))
     ap.add_argument("--json", action="store_true")
     ap.add_argument("kv", nargs="*", help="key=value pairs, e.g. vs=5 vf=2.0 i=10m")
-    a = ap.parse_args(argv)
+    a = ap.parse_intermixed_args(argv)
     fn = TOOLS[a.what][0]
     kw = {}
     for item in a.kv:
-        k, v = item.lstrip("-").split("=", 1)
+        k, separator, v = item.lstrip("-").partition("=")
+        if not separator or not k or not v:
+            ap.error(f"expected key=value, got {item!r}")
         if v.lower() in ("true", "false"):
             kw[k] = v.lower() == "true"
         elif k in ("mode", "series"):
@@ -176,7 +179,14 @@ def main(argv):
                 kw[k] = parse_value(v)
             except ValueError:
                 kw[k] = v
-    res = fn(**kw)
+    try:
+        signature(fn).bind(**kw)
+    except TypeError as error:
+        ap.error(f"{a.what}: {error}. Parameters: {', '.join(signature(fn).parameters)}")
+    try:
+        res = fn(**kw)
+    except (ValueError, ZeroDivisionError) as error:
+        ap.error(f"{a.what}: {error}")
     if a.json:
         import json
         print(json.dumps(res, indent=2))
