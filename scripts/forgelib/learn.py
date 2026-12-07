@@ -11,8 +11,9 @@ chats (some hosts do that), `learn export` / `learn import` move the notes in an
 Only numbers and notes are stored, never the other designs' files. Files you study are read as data; no code in them is run.
 """
 import argparse
+from collections import Counter
 import datetime
-import importlib.util
+import importlib
 import json
 import os
 import subprocess
@@ -22,6 +23,10 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.abspath(os.path.join(HERE, "..", ".."))
 BUILTIN = os.path.join(SKILL, "assets", "norms", "open_hardware_norms.json")
+BUILTIN_APPLICABILITY = (
+    "Exploratory measurements from hobby-scale and research projects. The corpus covers printed parts and board geometry. "
+    "Industrial equipment, injection-moulded parts, sheet metal and high-speed boards need separate reference data."
+)
 
 
 def memory_dir():
@@ -31,12 +36,11 @@ def memory_dir():
 
 
 def _study_module():
-    p = os.path.join(SKILL, "scripts", "tools", "study_open_hardware.py")
-    spec = importlib.util.spec_from_file_location("study_open_hardware", p)
-    m = importlib.util.module_from_spec(spec)
-    sys.modules["study_open_hardware"] = m                # worker processes find the functions by module name
-    spec.loader.exec_module(m)
-    return m
+    tools = os.path.join(SKILL, "scripts", "tools")
+    # Spawned workers inherit sys.path, so they can import the same module by name.
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    return importlib.import_module("study_open_hardware")
 
 
 def fetch(url, dest):
@@ -54,23 +58,33 @@ def fetch(url, dest):
 
 
 def study(folder, name, licence, url, jobs=2):
+    if jobs < 1:
+        raise ValueError("jobs must be at least 1")
     sm = _study_module()
     folder = os.path.abspath(folder)
     name = name or os.path.basename(folder.rstrip("/"))
+    checkout_head = sm.commit_of(folder) or None
     with tempfile.TemporaryDirectory() as tmp:
         os.symlink(folder, os.path.join(tmp, name))
         meshes, boards = sm.find_files(tmp)
         print("%s: %d meshes, %d boards" % (name, len(meshes), len(boards)), flush=True)
-        import multiprocessing
-        with multiprocessing.Pool(jobs) as pool:
-            rows = list(pool.imap_unordered(sm.analyse_mesh_keyed, meshes, chunksize=1))
+        meshes.sort()
+        workers = min(jobs, len(meshes))
+        if workers > 1:
+            import multiprocessing
+
+            with multiprocessing.Pool(workers) as pool:
+                rows = list(pool.imap(sm.analyse_mesh_keyed, meshes, chunksize=1))
+        else:
+            rows = [sm.analyse_mesh_keyed(mesh) for mesh in meshes]
         pcbs = []
-        for b in boards:
+        for b in sorted(boards):
             try:
                 pcbs.append(sm.analyse_pcb(b, os.path.relpath(b, tmp)))
             except Exception as e:  # noqa: BLE001
                 pcbs.append({"file": os.path.relpath(b, tmp), "error": "%s: %s" % (type(e).__name__, str(e)[:100])})
-    out = {"name": name, "url": url, "licence": licence, "studied_on": datetime.date.today().isoformat(),
+    out = {"name": name, "url": url, "licence": licence, "checkout_head": checkout_head,
+           "studied_on": datetime.date.today().isoformat(),
            "printed_parts": sm.summarise_parts(rows), "boards": pcbs}
     path = os.path.join(memory_dir(), "studied", name + ".json")
     with open(path, "w") as f:
@@ -81,23 +95,54 @@ def study(folder, name, licence, url, jobs=2):
     return 0
 
 
+def _coverage(printed_parts, boards):
+    measured_boards = [board for board in boards if "error" not in board]
+    layers = Counter(str(board.get("copper_layers") or "unknown") for board in measured_boards)
+    return {
+        "parts_measured": printed_parts.get("parts_measured"),
+        "parts_skipped_or_failed": printed_parts.get("parts_skipped_or_failed"),
+        "boards_measured": len(measured_boards),
+        "boards_failed": len(boards) - len(measured_boards),
+        "boards_by_copper_layers": dict(sorted(layers.items())),
+    }
+
+
 def norms(show_json=False):
-    with open(BUILTIN) as f:
-        b = json.load(f)
-    src = b["_meta"]["sources"]
-    print("built-in: %d designs, %d printed parts, %d boards" % (len(src), b["printed_parts"]["all"].get("parts_measured", 0), len(b["boards"])))
-    for s in src:
-        print("  - %s (%s): %s" % (s["name"], s["licence"], s["what"]))
-    d = os.path.join(memory_dir(), "studied")
-    mine = sorted(os.listdir(d))
-    print("studied by you: %d" % len(mine))
-    for fn in mine:
-        with open(os.path.join(d, fn)) as f:
-            j = json.load(f)
-        pp = j["printed_parts"]
-        print("  - %s (%s, %s): %s parts, %d boards" % (j["name"], j.get("licence") or "licence not noted", j["studied_on"], pp.get("parts_measured", "?"), len(j["boards"])))
-        if show_json:
-            print(json.dumps(pp, indent=1)[:1500])
+    with open(BUILTIN, encoding="utf-8") as f:
+        baseline = json.load(f)
+    baseline["coverage"] = _coverage(baseline["printed_parts"]["all"], baseline["boards"])
+    baseline["applicability"] = BUILTIN_APPLICABILITY
+    studies = []
+    directory = os.path.join(memory_dir(), "studied")
+    for filename in sorted(os.listdir(directory)):
+        path = os.path.join(directory, filename)
+        if not os.path.isfile(path):
+            continue
+        with open(path, encoding="utf-8") as f:
+            study = json.load(f)
+        study.setdefault("checkout_head", None)
+        study["coverage"] = _coverage(study["printed_parts"], study["boards"])
+        studies.append(study)
+
+    if show_json:
+        print(json.dumps({"schema_version": 1, "built_in": baseline, "studied": studies}, indent=2))
+        return 0
+
+    sources = baseline["_meta"]["sources"]
+    coverage = baseline["coverage"]
+    print("built-in: %d designs, %s printed parts, %d boards" % (
+        len(sources), coverage["parts_measured"], coverage["boards_measured"],
+    ))
+    print(BUILTIN_APPLICABILITY)
+    for source in sources:
+        print("  - %s (%s): %s" % (source["name"], source["licence"], source["what"]))
+    print("studied by you: %d" % len(studies))
+    for study in studies:
+        coverage = study["coverage"]
+        print("  - %s (%s, %s): %s parts, %d boards" % (
+            study["name"], study.get("licence") or "licence not noted", study["studied_on"],
+            coverage["parts_measured"] if coverage["parts_measured"] is not None else "?", coverage["boards_measured"],
+        ))
     return 0
 
 
@@ -167,7 +212,7 @@ def main(argv):
     s.add_argument("--url", default="")
     s.add_argument("--jobs", type=int, default=2)
     s = sub.add_parser("norms", help="list what the skill has learned from (built-in and your own)")
-    s.add_argument("--json", action="store_true")
+    s.add_argument("--json", action="store_true", help="emit complete measurements, provenance and coverage as one JSON document")
     s = sub.add_parser("lessons", help="add or show one-line lessons from your own projects")
     s.add_argument("action", choices=["add", "show"])
     s.add_argument("text", nargs="?")
