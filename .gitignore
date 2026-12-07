@@ -4,3 +4,4 @@ dist/
 forge_out/
 .pytest_cache/
 .venv/
+*.pyz

@@ -169,7 +169,11 @@ Other options: simulate only the load-carrying feature (one wall with its rib an
 | 11,600 | 59,000 | about 10 s |
 | 19,800 | 93,000 | about 21 s |
 
-Evaluations in the optimiser run at 1.5x coarser mesh and each takes a few seconds; the winner is re-run at full fidelity. Default limits: 12,000 elements, 110,000 degrees of freedom. A direct solver above that can use gigabytes.
+Evaluations in the optimiser run at 1.5x coarser mesh and the winner is re-run at full fidelity. The default automatic mesh target is 12,000 elements at full fidelity, and the default solver guard is 110,000 degrees of freedom. A direct solver at this scale can use gigabytes.
+
+- `eval --max-tets N` sets the automatic sizing target before `--h-scale`. A case with `mesh.h` uses its explicit size. The result records the actual mesh size and warns if automatic meshing exceeds its target after retries.
+- `eval --tet-limit N` checks the actual number of tetrahedra before FEM assembly, including cases with `mesh.h`. Choose the mesh size with `--max-tets`, `--h-scale`, or `mesh.h`. The solve limit runs after meshing, so the mesher itself can still allocate a larger candidate.
+- For `optimize`, `budget.max_tets` and `budget.tet_limit` apply to both the search and final verification. `budget.max_evals` caps search evaluations. The final verification is one additional run.
 
 ## 11. Pitfall checklist
 

@@ -9,9 +9,6 @@ import copy
 import json
 import math
 
-from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
-from shapely.ops import unary_union
-
 from . import footprints
 from . import netlist as nlmod
 
@@ -89,6 +86,8 @@ class Board:
         return self.d["outline"]["h"]
 
     def outline_poly(self):
+        from shapely.geometry import Polygon, box
+
         o = self.d["outline"]
         if o.get("pts"):
             return Polygon(o["pts"])
@@ -98,6 +97,8 @@ class Board:
         return box(r, r, w - r, h - r).buffer(r, quad_segs=16)
 
     def hole_keepout_polys(self, extra=0.0):
+        from shapely.geometry import Point
+
         return [Point(h["x"], h["y"]).buffer(h["keepout"] / 2.0 + extra, quad_segs=16) for h in self.d["holes"]]
 
     # ---- parts / pads ------------------------------------------------------------------------
@@ -194,6 +195,8 @@ def _natural(ref):
 
 
 def pad_poly(p):
+    from shapely.geometry import LineString, Point, box
+
     x, y, w, h = p["x"], p["y"], p["w"], p["h"]
     if p["shape"] == "circle":
         return Point(x, y).buffer(w / 2.0, quad_segs=16)
@@ -209,6 +212,8 @@ def pad_poly(p):
 
 
 def track_poly(t):
+    from shapely.geometry import LineString, Point
+
     pts = [tuple(q) for q in t["pts"]]
     if len(pts) == 1:
         return Point(pts[0]).buffer(t["w"] / 2.0, quad_segs=8)
@@ -216,12 +221,17 @@ def track_poly(t):
 
 
 def via_poly(v):
+    from shapely.geometry import Point
+
     return Point(v["x"], v["y"]).buffer(v["pad"] / 2.0, quad_segs=16)
 
 
 def compute_pour(b, layer=None):
     """Copper pour for the configured net: board area minus (other copper + clearance), thermal reliefs on through-hole pins of
     the pour net, thin necks removed, islands that touch no pour-net copper dropped. Returns a shapely geometry or None."""
+    from shapely.geometry import MultiPolygon, Point, Polygon, box
+    from shapely.ops import unary_union
+
     P = b.d.get("pour", {})
     if not P.get("enabled"):
         return None

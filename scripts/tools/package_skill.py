@@ -10,6 +10,7 @@ The archive is reproducible: the same files give the same bytes.
 """
 import argparse
 import os
+import json
 import re
 import stat
 import sys
@@ -63,7 +64,22 @@ def collect():
                 if fname.endswith(SKIP_SUFFIXES):
                     continue
                 found.append(os.path.relpath(os.path.join(dirpath, fname), ROOT).replace(os.sep, "/"))
-    return sorted(found)
+    # The worked example regenerates its board preview with make_pcb.sh.
+    return sorted(p for p in found if p != "examples/sensor_node/pcb_top_preview.png")
+
+
+def write_skill(zf, names):
+    for rel in names:
+        full = os.path.join(ROOT, rel)
+        info = zipfile.ZipInfo(NAME + "/" + rel, STAMP)
+        executable = os.stat(full).st_mode & stat.S_IXUSR
+        info.create_system = 3
+        info.external_attr = (stat.S_IFREG | (0o755 if executable else 0o644)) << 16
+        with open(full, "rb") as fh:
+            data = fh.read()
+        if rel == "assets/norms/open_hardware_norms.json":
+            data = json.dumps(json.loads(data), ensure_ascii=False, separators=(",", ":")).encode() + b"\n"
+        zf.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
 
 
 def build(out):
@@ -75,14 +91,7 @@ def build(out):
     os.makedirs(os.path.dirname(out), exist_ok=True)
     tmp = out + ".part"
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:
-        for rel in names:
-            full = os.path.join(ROOT, rel)
-            info = zipfile.ZipInfo(NAME + "/" + rel, STAMP)
-            executable = os.stat(full).st_mode & stat.S_IXUSR
-            info.external_attr = (stat.S_IFREG | (0o755 if executable else 0o644)) << 16
-            info.compress_type = zipfile.ZIP_DEFLATED
-            with open(full, "rb") as fh:
-                zf.writestr(info, fh.read(), compresslevel=9)
+        write_skill(zf, names)
     os.replace(tmp, out)
     with open(os.path.join(ROOT, "VERSION"), encoding="utf-8") as fh:
         version = fh.read().strip()

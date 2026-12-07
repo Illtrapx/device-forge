@@ -10,6 +10,7 @@ import numpy as np
 from . import materials as _materials
 
 G_MM_S2 = 9806.65        # 1 g in mm/s^2
+_MAX_ASSEMBLY_TRIPLETS = 3_600_000
 
 
 def _sk():
@@ -161,12 +162,52 @@ def _hotspots(model, vals, n=5, sep=None):
 
 
 
-def _guard_size(basis, case):
+def _guard_size(mesh, element, case):
+    # P2 tetrahedra have DOFs only on vertices and edges. Count them before tabulating the basis.
+    ndof = element.nodal_dofs * mesh.nvertices + element.edge_dofs * mesh.nedges
     limit = int(case.get("max_dofs", 110000))
-    if basis.N > limit:
+    if ndof > limit:
         raise ValueError("model has %d degrees of freedom (limit %d): too big for a direct solve in this sandbox and it would "
                          "run out of memory. Use a coarser mesh.h, a symmetric slice (build_sim), or a smaller sub-model; "
-                         "raise case['max_dofs'] only if you know the memory is there." % (basis.N, limit))
+                         "raise case['max_dofs'] only if you know the memory is there." % (ndof, limit))
+
+
+def _cell_chunk_size(dofs):
+    local_dofs = dofs.element_dofs.shape[0]
+    # scikit-fem stores a value and two indices for every local matrix entry before converting to CSR.
+    # 3.6M entries bounds those temporary arrays to about 58 MB for each form in a chunk.
+    return max(1, _MAX_ASSEMBLY_TRIPLETS // local_dofs ** 2)
+
+
+def _volume_bases(basis):
+    """Yield element ranges and quadrature bases with the same global DOF numbering."""
+    if basis.nelems == basis.mesh.nelements:
+        yield slice(None), basis
+        return
+
+    sk = _sk()
+    chunk_size = _cell_chunk_size(basis.dofs)
+    for start in range(0, basis.mesh.nelements, chunk_size):
+        stop = min(start + chunk_size, basis.mesh.nelements)
+        yield slice(start, stop), sk.Basis(basis.mesh, basis.elem, dofs=basis.dofs, mapping=basis.mapping,
+                                           quadrature=basis.quadrature, elements=np.arange(start, stop),
+                                           disable_doflocs=True)
+
+
+def _assemble_volume(mesh, element, forms):
+    sk = _sk()
+    dofs = sk.Dofs(mesh, element)
+    # A one-cell basis retains the global DOFs and quadrature without tabulating every element.
+    cells = None if mesh.nelements <= _cell_chunk_size(dofs) else np.array([0])
+    basis = sk.Basis(mesh, element, dofs=dofs, elements=cells)
+
+    matrices = [None] * len(forms)
+    for _, chunk in _volume_bases(basis):
+        for i, form in enumerate(forms):
+            matrix = sk.asm(form, chunk)
+            matrices[i] = matrix if matrices[i] is None else matrices[i] + matrix
+        del chunk
+    return basis, matrices
 
 
 def _solve(A, b, x0, D):
@@ -178,16 +219,14 @@ def _solve(A, b, x0, D):
 # static
 # --------------------------------------------------------------------------------------
 def solve_static(model, case, mat, keep_fields=False):
-    sk = _sk()
-    from skfem import (Basis, ElementTetP2, ElementVector, FacetBasis, Functional, LinearForm, asm)
+    from skfem import (ElementTetP2, ElementVector, FacetBasis, Functional, LinearForm, asm)
     from skfem.models.elasticity import lame_parameters, linear_elasticity
     t0 = time.time()
     m = model.mesh
     el = ElementVector(ElementTetP2())
-    basis = Basis(m, el)
-    _guard_size(basis, case)
+    _guard_size(m, el, case)
     lam, mu = lame_parameters(mat["E"], mat["nu"])
-    K = asm(linear_elasticity(lam, mu), basis)
+    basis, (K,) = _assemble_volume(m, el, (linear_elasticity(lam, mu),))
     comp = _comp_dofs(basis)
     f = np.zeros(basis.N)
     echo = []
@@ -201,7 +240,9 @@ def solve_static(model, case, mat, keep_fields=False):
             @LinearForm
             def body(v, w, a=a, rho=rho):
                 return rho * (a[0] * v.value[0] + a[1] * v.value[1] + a[2] * v.value[2])
-            f += asm(body, basis)
+            for _, chunk in _volume_bases(basis):
+                f += asm(body, chunk)
+                del chunk
             echo.append({"type": "body_accel_mm_s2", "value": a.tolist()})
             continue
         ids, mask = model.facet_ids(ld["region"], "load region")
@@ -286,15 +327,19 @@ def solve_static(model, case, mat, keep_fields=False):
 
     U = x[basis.nodal_dofs]                                    # (3, nnodes) vertex displacements
     umag = np.linalg.norm(U, axis=0)
-    G = basis.interpolate(x).grad                              # (3,3,nel,nqp)
-    eps = 0.5 * (G + G.transpose(1, 0, 2, 3))
-    tr = eps[0, 0] + eps[1, 1] + eps[2, 2]
-    s = 2 * mu * eps
-    for i in range(3):
-        s[i, i] += lam * tr
-    vm = np.sqrt(0.5 * ((s[0, 0] - s[1, 1]) ** 2 + (s[1, 1] - s[2, 2]) ** 2 + (s[2, 2] - s[0, 0]) ** 2)
-                 + 3 * (s[0, 1] ** 2 + s[1, 2] ** 2 + s[0, 2] ** 2))
-    vm_el_max, vm_el_mean = vm.max(axis=1), vm.mean(axis=1)
+    vm_el_max = np.empty(m.nelements)
+    vm_el_mean = np.empty(m.nelements)
+    for cells, chunk in _volume_bases(basis):
+        G = chunk.interpolate(x).grad                          # (3,3,nel,nqp)
+        eps = 0.5 * (G + G.transpose(1, 0, 2, 3))
+        tr = eps[0, 0] + eps[1, 1] + eps[2, 2]
+        s = 2 * mu * eps
+        for i in range(3):
+            s[i, i] += lam * tr
+        vm = np.sqrt(0.5 * ((s[0, 0] - s[1, 1]) ** 2 + (s[1, 1] - s[2, 2]) ** 2 + (s[2, 2] - s[0, 0]) ** 2)
+                     + 3 * (s[0, 1] ** 2 + s[1, 2] ** 2 + s[0, 2] ** 2))
+        vm_el_max[cells], vm_el_mean[cells] = vm.max(axis=1), vm.mean(axis=1)
+        del chunk
     peak = float(vm_el_max.max())
     p99 = float(np.percentile(vm_el_max, 99))
     y = mat.get("yield")
@@ -338,12 +383,11 @@ def solve_static(model, case, mat, keep_fields=False):
 # --------------------------------------------------------------------------------------
 def solve_thermal(model, case, mat, keep_fields=False):
     sk = _sk()
-    from skfem import (Basis, BilinearForm, ElementTetP2, FacetBasis, Functional, LinearForm, asm)
+    from skfem import (BilinearForm, ElementTetP2, FacetBasis, Functional, LinearForm, asm)
     t0 = time.time()
     m = model.mesh
     el = ElementTetP2()
-    basis = Basis(m, el)
-    _guard_size(basis, case)
+    _guard_size(m, el, case)
     k = mat["k"]
     if not k > 0:
         raise ValueError("material %r has no thermal conductivity k_WmK" % mat.get("name"))
@@ -351,7 +395,7 @@ def solve_thermal(model, case, mat, keep_fields=False):
     @BilinearForm
     def lap(u, v, w):
         return k * (u.grad[0] * v.grad[0] + u.grad[1] * v.grad[1] + u.grad[2] * v.grad[2])
-    K = asm(lap, basis)
+    basis, (K,) = _assemble_volume(m, el, (lap,))
     f = np.zeros(basis.N)
     nqp = basis.X.shape[1]
     q_in = 0.0
@@ -364,12 +408,14 @@ def solve_thermal(model, case, mat, keep_fields=False):
         Vs = float(model.el_vol[els].sum())
         qel = np.zeros(m.t.shape[1])
         qel[els] = float(src["power_W"]) / Vs
-        qf = np.repeat(qel[:, None], nqp, axis=1)
 
         @LinearForm
         def sf(v, w):
             return w["q"] * v
-        f += asm(sf, basis, q=qf)
+        for cells, chunk in _volume_bases(basis):
+            qf = np.repeat(qel[cells, None], nqp, axis=1)
+            f += asm(sf, chunk, q=qf)
+            del chunk
         q_in += float(src["power_W"])
 
     for fl in case.get("flux", []):
@@ -455,22 +501,21 @@ def solve_thermal(model, case, mat, keep_fields=False):
 # modal
 # --------------------------------------------------------------------------------------
 def solve_modal(model, case, mat, keep_fields=False):
-    sk = _sk()
     from scipy.sparse.linalg import eigsh
-    from skfem import Basis, BilinearForm, ElementTetP2, ElementVector, asm
+    from skfem import BilinearForm, ElementTetP2, ElementVector
     from skfem.helpers import dot
     from skfem.models.elasticity import lame_parameters, linear_elasticity
     t0 = time.time()
     m = model.mesh
-    basis = Basis(m, ElementVector(ElementTetP2()))
-    _guard_size(basis, case)
+    el = ElementVector(ElementTetP2())
+    _guard_size(m, el, case)
     lam, mu = lame_parameters(mat["E"], mat["nu"])
-    K = asm(linear_elasticity(lam, mu), basis)
 
     @BilinearForm
     def vmass(u, v, w):
         return dot(u, v)
-    M = mat["rho"] * asm(vmass, basis)
+    basis, (K, M) = _assemble_volume(m, el, (linear_elasticity(lam, mu), vmass))
+    M *= mat["rho"]
     D_all = []
     for bc in case.get("fixed", []):
         ids, mask = model.facet_ids(bc["region"], "fixed region")

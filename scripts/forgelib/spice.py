@@ -3,6 +3,7 @@
 Write the deck with `.control ... meas ... wrdata ... .endc`, run:  forge.py spice deck.cir
 ngspice is found via $NGSPICE, PATH or ~/.forge/env (installed by `forge.py doctor --install`).
 """
+import json
 import os
 import re
 import subprocess
@@ -38,8 +39,12 @@ def main(argv):
     ap = argparse.ArgumentParser(prog="forge spice")
     ap.add_argument("deck")
     ap.add_argument("--timeout", type=int, default=180)
+    ap.add_argument("--json", help="save the measured values and solver status for the report")
     a = ap.parse_args(argv)
     res = run_deck(a.deck, a.timeout)
+    if a.json:
+        with open(a.json, "w", encoding="utf-8") as output:
+            json.dump(res, output, indent=2)
     for k, v in sorted(res["measures"].items()):
         print("%-24s %.6g" % (k, v))
     for e in res["errors"]:

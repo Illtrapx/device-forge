@@ -1,6 +1,7 @@
 """Command line front-end:  python3 scripts/forge.py <command> ..."""
 import argparse
 import json
+from importlib import import_module
 import os
 import sys
 
@@ -20,7 +21,10 @@ def _params(args):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="forge", description="device-forge toolchain")
+    ap = argparse.ArgumentParser(
+        prog="forge", description="Build, simulate and document a hardware design.",
+        epilog="For the model, schematic and PDF walkthrough, see examples/sensor_arm and the README.",
+    )
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("doctor", help="check (and with --install, set up) the toolchain")
@@ -37,7 +41,17 @@ def main(argv=None):
     s.add_argument("--render", action="store_true", help="write stress / deformation / temperature / mode PNGs")
     s.add_argument("--h-scale", type=float, default=1.0, help="mesh size multiplier (<1 finer, >1 coarser)")
     s.add_argument("--only", nargs="*", help="run only these case names")
-    s.add_argument("--max-tets", type=int, default=12000)
+    s.add_argument("--max-tets", type=int, default=12000, help="automatic mesh sizing target (default 12000)")
+    s.add_argument("--tet-limit", type=int, help="reject a mesh over this many tetrahedra before FEM assembly")
+
+    s = sub.add_parser("report", help="publish a self-contained 3D HTML review and a print PDF")
+    s.add_argument("run", help="final eval --render output directory")
+    s.add_argument("--title", required=True)
+    s.add_argument("--notes", action="append", required=True, help="Markdown research or report, repeat in reading order")
+    s.add_argument("--netlist", help="Device Forge netlist JSON for the electrical schematic")
+    s.add_argument("--spice", action="append", default=[], help="saved spice --json measurements, repeat per stage")
+    s.add_argument("--image", action="append", default=[], help="extra plots or board previews as PNG")
+    s.add_argument("--out", required=True, help="destination for report.html and report.pdf")
 
     s = sub.add_parser("optimize", help="surrogate-assisted sizing loop (config: see assets/opt_template.json)")
     s.add_argument("design")
@@ -45,8 +59,7 @@ def main(argv=None):
     s.add_argument("--out", required=True)
     s.add_argument("--jobs", type=int, help="parallel evaluations (default from config, else 2)")
 
-    s = sub.add_parser("calc", help="electronics hand calculations: led divider i2c ldo trace battery rc decoupling")
-    s.add_argument("rest", nargs=argparse.REMAINDER)
+    sub.add_parser("calc", help="electronics hand calculations: led divider i2c ldo trace battery rc decoupling")
 
     s = sub.add_parser("erc", help="electrical rule check of a netlist.json")
     s.add_argument("netlist")
@@ -60,8 +73,7 @@ def main(argv=None):
     s.add_argument("config")
     s.add_argument("--json", help="also write results to this file")
 
-    s = sub.add_parser("spice", help="run an ngspice batch deck and print its .meas results")
-    s.add_argument("rest", nargs=argparse.REMAINDER)
+    sub.add_parser("spice", help="run an ngspice batch deck and print its .meas results")
 
     s = sub.add_parser("kicad-net", help="export a KiCad netlist (.net) with real KiCad footprint ids")
     s.add_argument("netlist")
@@ -77,12 +89,16 @@ def main(argv=None):
     s.add_argument("--bridge", type=float, help="longest flat bridge printed without support, mm (default 10)")
     s.add_argument("--out", help="write the full result as json")
 
-    s = sub.add_parser("pcb", help="PCB: init place route drc export preview auto (see references/pcb.md)")
-    s.add_argument("rest", nargs=argparse.REMAINDER)
+    sub.add_parser("pcb", help="PCB: init place route drc export preview auto (see references/pcb.md)")
 
-    s = sub.add_parser("learn", help="study new open designs, keep lessons from your own projects (see references/learning.md)")
-    s.add_argument("rest", nargs=argparse.REMAINDER)
+    sub.add_parser("learn", help="study new open designs, keep lessons from your own projects (see references/learning.md)")
 
+    argv = sys.argv[1:] if argv is None else argv
+    # These tools own their parsers, including help and options before positional arguments.
+    delegated = {"calc": "calc", "learn": "learn", "pcb": "pcbcli", "spice": "spice"}
+    if argv and argv[0] in delegated:
+        tool = import_module("." + delegated[argv[0]], __package__)
+        return tool.main(argv[1:])
     args = ap.parse_args(argv)
 
     if args.cmd == "doctor":
@@ -95,7 +111,7 @@ def main(argv=None):
     if args.cmd == "eval":
         from . import evaluate
         res = evaluate.evaluate(args.design, _params(args), out_dir=args.out, h_scale=args.h_scale,
-                                keep_fields=args.render, only=args.only, max_tets=args.max_tets)
+                                keep_fields=args.render, only=args.only, max_tets=args.max_tets, tet_limit=args.tet_limit)
         if args.render and res["ok"] and args.out:
             from . import render
             render.render_result(res, args.out)
@@ -104,6 +120,14 @@ def main(argv=None):
             print("files: " + ", ".join(sorted(os.path.basename(v) for v in res.get("files", {}).values())))
             print("details: %s" % os.path.join(args.out, "result.json"))
         return 0 if res["ok"] else 2
+    if args.cmd == "report":
+        from . import report
+        try:
+            report.generate(args)
+        except (OSError, ValueError, RuntimeError, KeyError) as error:
+            print(f"Report failed: {error}", file=sys.stderr)
+            return 2
+        return 0
     if args.cmd == "optimize":
         from . import optimize
         with open(args.config) as f:
@@ -125,15 +149,6 @@ def main(argv=None):
             print("sensitivity %-28s " % k + ", ".join("%s^%.2f" % (n, e) for n, e in v.items() if n != "r2") + "  (R2 %.2f)" % v["r2"])
         print("files in %s: best.json history.csv sensitivity.json convergence.png best/" % args.out)
         return 0 if best["feasible_full_fidelity"] else 3
-    if args.cmd == "learn":
-        from . import learn
-        return learn.main(args.rest)
-    if args.cmd == "calc":
-        from . import calc
-        return calc.main(args.rest)
-    if args.cmd == "spice":
-        from . import spice
-        return spice.main(args.rest)
     if args.cmd == "erc":
         from . import erc, netlist
         found = erc.run(netlist.load(args.netlist))
@@ -159,9 +174,6 @@ def main(argv=None):
     if args.cmd == "printcheck":
         from . import printcheck
         return printcheck.main(args)
-    if args.cmd == "pcb":
-        from . import pcbcli
-        return pcbcli.main(args.rest)
     if args.cmd == "kicad-net":
         from . import netlist
         print("wrote", netlist.export_kicad_net(netlist.load(args.netlist), args.out))

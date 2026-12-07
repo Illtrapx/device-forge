@@ -28,7 +28,7 @@ def _draw(tri_xyz, colors, out, title, cbar=None, views=VIEWS, size=(13.5, 4.6))
         ax.set_xlim(lo[0], hi[0])
         ax.set_ylim(lo[1], hi[1])
         ax.set_zlim(lo[2], hi[2])
-        ax.set_box_aspect(span, zoom=1.3)
+        ax.set_box_aspect(span, zoom=0.88)
         ax.view_init(elev=elev, azim=azim)
         ax.set_title(name, fontsize=9)
         ax.set_axis_off()
@@ -130,10 +130,27 @@ def render_result(res, out_dir):
     os.makedirs(out_dir, exist_ok=True)
     if res.get("_shape") is not None:
         files["geometry"] = render_geometry_shape(res["_shape"], os.path.join(out_dir, "geometry.png"))
+    fields = {}
     for name, item in res.get("_render", {}).items():
+        model, case = item["model"], item["res"]
+        data = case.get("fields")
+        if data:
+            triangles, owners = _surface(model)
+            if case["type"] == "static":
+                values = data["vm_el_max"][owners]
+            else:
+                nodal = data["T"] if case["type"] == "thermal" else np.linalg.norm(data["mode1_U"], axis=0)
+                values = nodal[model.mesh.facets[:, model.bfacets]].mean(axis=0)
+            # Each row holds a surface triangle and the actual solver value used to colour it.
+            archive_key = f"field_{len(fields)}"
+            res["cases"][name]["surface_field"] = archive_key
+            fields[archive_key] = np.column_stack((triangles.reshape(-1, 9), values)).astype("<f4")
         base = os.path.join(out_dir, name)
         for path in render_case(item["model"], item["res"], None, base):
             files[os.path.basename(path)[:-4]] = path
+    if fields:
+        files["surface_fields"] = os.path.join(out_dir, "surface_fields.npz")
+        np.savez_compressed(files["surface_fields"], **fields)
     res.setdefault("files", {}).update(files)
     try:
         from .evaluate import write_result

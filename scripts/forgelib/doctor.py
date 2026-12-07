@@ -13,13 +13,15 @@ import urllib.request
 PIP = {
     "numpy": "numpy", "scipy": "scipy", "matplotlib": "matplotlib", "trimesh": "trimesh",
     "cadquery": "cadquery", "skfem": "scikit-fem", "tetgen": "tetgen", "pytetwild": "pytetwild==0.2.3",
-    "shapely": "shapely", "kiutils": "kiutils", "gerbonara": "gerbonara", "meshio": "meshio",
+    "shapely": "shapely", "kiutils": "kiutils", "gerbonara": "gerbonara", "meshio": "meshio", "rtree": "rtree",
+    "markdown_it": "markdown-it-py", "PIL": "Pillow",
 }
 NEEDED_FOR = {
     "numpy": "everything", "scipy": "everything", "matplotlib": "plots", "trimesh": "meshing",
     "cadquery": "CAD", "skfem": "FEM solver", "tetgen": "meshing (primary)", "pytetwild": "meshing (fallback)",
     "shapely": "PCB router/DRC", "kiutils": "KiCad file export", "gerbonara": "Gerber check/preview",
-    "meshio": "VTU export (optional)",
+    "meshio": "VTU export (optional)", "rtree": "wall measurements in learn study",
+    "markdown_it": "engineering reports", "PIL": "report figures",
 }
 FORGE_HOME = os.path.expanduser("~/.forge")
 
@@ -29,7 +31,11 @@ def _importable(mod):
     if importlib.util.find_spec(mod) is None:
         return False, "not installed"
     code = "import %s" % mod
-    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120)
+    timeout = 300 if mod == "cadquery" else 120
+    try:
+        r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return False, f"import timed out after {timeout} seconds"
     if r.returncode == 0:
         return True, ""
     return False, (r.stderr.strip().splitlines() or ["import failed"])[-1][:160]
@@ -37,7 +43,9 @@ def _importable(mod):
 
 def find_ngspice():
     for cand in (os.environ.get("NGSPICE"), shutil.which("ngspice"),
-                 os.path.join(FORGE_HOME, "env", "bin", "ngspice")):
+                 os.path.join(FORGE_HOME, "env", "bin", "ngspice"),
+                 os.path.join(os.getenv("DEVICE_FORGE_RUNTIME", os.path.join(FORGE_HOME, "device-forge-runtime")),
+                              "spice", "Library", "bin", "ngspice.exe")):
         if cand and os.path.isfile(cand) and os.access(cand, os.X_OK):
             return cand
     return None

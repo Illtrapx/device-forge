@@ -62,6 +62,26 @@ class RepositoryHealth(unittest.TestCase):
 class QuickCommands(unittest.TestCase):
     """Commands that need only the standard library."""
 
+    def test_command_help_works_before_install(self):
+        for command, option in (("calc", "--json"), ("spice", "--timeout"),
+                                ("pcb", "footprints"), ("learn", "lessons")):
+            with self.subTest(command=command):
+                result = subprocess.run([sys.executable, "-S", FORGE, command, "--help"],
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(option, result.stdout)
+
+    def test_calc_flags_and_input_guidance(self):
+        for args in (("--json", "rc", "r=1k", "c=1u"), ("rc", "--json", "r=1k", "c=1u")):
+            result = forge("calc", *args)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertAlmostEqual(json.loads(result.stdout)["tau_s"], 0.001)
+        for args, message in [(("r",), "expected key=value"), (("r=1k",), "Parameters: r, c")]:
+            result = forge("calc", "rc", *args)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn(message, result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+
     def test_led_resistor(self):
         r = forge("calc", "led", "vs=3.3", "vf=2.0", "i=2m")
         self.assertEqual(r.returncode, 0, r.stderr)
